@@ -1,0 +1,15 @@
+[Unit]
+Description=Zeek passive network sensor on interface %i
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/bin/bash -ec 'mkdir -p "/var/log/zeek/%i"; cd "/var/log/zeek/%i"; exec /opt/zeek/bin/zeek -C -i "%i" local'
+Restart=on-failure
+RestartSec=5s
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
