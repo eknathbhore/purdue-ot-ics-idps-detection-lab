@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Step-by-step VirtualBox OT/ICS security lab build, VM operations, troubleshooting, and practice manual.">
+<title>OT/ICS Security Lab Manual</title>
+<style>:root{--ink:#172435;--muted:#526175;--brand:#075985;--brand2:#0f766e;--line:#d8e1ea;--paper:#fff;--canvas:#f3f6fa;--code:#101c2c;--link:#075985}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.62 "Segoe UI",Arial,sans-serif}
+.topbar{position:sticky;top:0;z-index:5;background:#10263f;color:#fff;padding:14px 24px;box-shadow:0 2px 8px #13243b33}.topbar strong{font-size:1.05rem}.topbar span{color:#c9d8e8;font-size:.9rem;margin-left:12px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;max-width:1600px;margin:auto;padding:24px}
+nav{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 4px 16px #18324a0b}
+nav h2{font-size:1rem;margin:0 0 10px;color:var(--brand)}nav a{display:block;text-decoration:none;color:#33465d;padding:4px 7px;border-radius:5px;font-size:.92rem;line-height:1.4}nav a:hover{background:#eaf3f9;color:var(--brand)}nav .toc-sub{padding-left:18px;font-size:.84rem;color:#596a7d}
+main{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:38px 48px;min-width:0;box-shadow:0 4px 20px #18324a0b}
+h1,h2,h3{line-height:1.25;color:#10263f;scroll-margin-top:90px}h1{font-size:2.25rem;margin:.1em 0 .5em;border-bottom:3px solid var(--brand);padding-bottom:14px}h2{font-size:1.55rem;margin:2em 0 .7em;padding-bottom:.35em;border-bottom:1px solid var(--line)}h3{font-size:1.18rem;margin:1.5em 0 .5em;color:#174c70}
+p{margin:.75em 0}a{color:var(--link);text-underline-offset:2px}strong{color:#20364c}ul,ol{padding-left:1.5rem}li{margin:.3em 0}blockquote{margin:1.2em 0;padding:12px 18px;border-left:4px solid #d18b18;background:#fff8e8;border-radius:0 6px 6px 0}
+img{max-width:100%;height:auto;display:block;margin:20px auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.table-wrap{overflow-x:auto;margin:16px 0 22px}table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{text-align:left;vertical-align:top;padding:9px 11px;border:1px solid var(--line)}th{background:#eaf1f7;color:#173550}tr:nth-child(even) td{background:#fafcfe}
+code{font: .9em Consolas,"Cascadia Code",monospace;background:#edf2f7;padding:.12em .34em;border-radius:4px;overflow-wrap:anywhere}.code-block{position:relative;margin:12px 0 22px;border-radius:8px;background:var(--code);box-shadow:0 3px 10px #0e1d2e25;overflow:hidden}.code-block pre{margin:0;padding:18px 52px 18px 18px;overflow:auto;color:#edf5ff;font:13px/1.55 Consolas,"Cascadia Code",monospace;tab-size:2}.code-block code{padding:0;background:transparent;color:inherit;overflow-wrap:normal;white-space:pre}
+.copy-button{position:absolute;right:9px;top:9px;z-index:1;display:flex;align-items:center;gap:5px;border:1px solid #8ca1b7;border-radius:5px;background:#243951;color:#fff;padding:6px 8px;cursor:pointer;font:12px "Segoe UI",Arial,sans-serif}.copy-button:hover{background:#315477}.copy-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}.footer{border-top:1px solid var(--line);margin-top:40px;padding-top:14px;color:var(--muted);font-size:.85rem}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:12px}nav{position:relative;top:auto;max-height:280px}main{padding:26px 22px}h1{font-size:1.8rem}}
+@page{size:A4;margin:16mm 15mm}
+@media print{body{background:white;font-size:10pt;color:#111}.topbar{position:static;background:white;color:#111;box-shadow:none;padding:0 0 12px;border-bottom:2px solid #173550}.topbar span{color:#444}.layout{display:block;padding:0;max-width:none}nav{display:none}main{border:0;box-shadow:none;padding:10px 0}.copy-button{display:none}.code-block{break-inside:avoid;box-shadow:none;background:#f3f5f7;border:1px solid #cbd3dc}.code-block pre{color:#111;font-size:8pt;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px}.code-block code{color:#111}h1,h2,h3{break-after:avoid}table,img,blockquote{break-inside:avoid}img{max-height:245mm;width:auto;object-fit:contain}a{color:#111;text-decoration:none}a[href^="http"]:after{content:" (" attr(href) ")";font-size:8pt;color:#444;overflow-wrap:anywhere}.footer{font-size:8pt}}</style>
+</head>
+<body>
+<header class="topbar"><strong>OT/ICS Security Lab Manual</strong><span>VirtualBox build · operations · troubleshooting · practice</span></header>
+<div class="layout">
+<nav aria-label="Manual index"><h2>Manual index</h2><a href="#virtualbox-build-operations-troubleshooting-and-practice-manual">VirtualBox Build, Operations, Troubleshooting, and Practice Manual</a>
+<a href="#quick-navigation">Quick navigation</a>
+<a href="#1-lab-at-a-glance">1. Lab at a glance</a>
+<a class="toc-sub" href="#11-network-map">1.1 Network map</a>
+<a class="toc-sub" href="#12-vm-inventory">1.2 VM inventory</a>
+<a class="toc-sub" href="#13-networks-gateways-and-services">1.3 Networks, gateways, and services</a>
+<a class="toc-sub" href="#14-current-verified-field-sim-state">1.4 Current verified Field-Sim state</a>
+<a href="#2-before-you-start">2. Before you start</a>
+<a class="toc-sub" href="#21-download-operating-systems">2.1 Download operating systems</a>
+<a class="toc-sub" href="#22-operational-conventions">2.2 Operational conventions</a>
+<a href="#3-configure-the-virtualbox-networks">3. Configure the VirtualBox networks</a>
+<a class="toc-sub" href="#31-create-the-four-isolated-internal-networks">3.1 Create the four isolated Internal Networks</a>
+<a class="toc-sub" href="#32-attach-vm-adapters">3.2 Attach VM adapters</a>
+<a class="toc-sub" href="#33-dhcp-static-addresses-and-reservations">3.3 DHCP, static addresses, and reservations</a>
+<a href="#4-vm-1-ot-dmz-soc">4. VM 1 — OT-DMZ-SOC</a>
+<a class="toc-sub" href="#41-create-and-install">4.1 Create and install</a>
+<a class="toc-sub" href="#42-configure-network">4.2 Configure network</a>
+<a class="toc-sub" href="#43-install-wazuh">4.3 Install Wazuh</a>
+<a class="toc-sub" href="#44-optional-install-mitre-attck-navigator">4.4 Optional — install MITRE ATT&amp;CK Navigator</a>
+<a class="toc-sub" href="#45-verify-and-snapshot">4.5 Verify and snapshot</a>
+<a href="#5-vm-2-ot-sensor-node">5. VM 2 — OT-Sensor-Node</a>
+<a class="toc-sub" href="#51-create-and-configure-network">5.1 Create and configure network</a>
+<a class="toc-sub" href="#52-install-sensor-services">5.2 Install sensor services</a>
+<a class="toc-sub" href="#53-configure-the-go-correlator">5.3 Configure the Go correlator</a>
+<a class="toc-sub" href="#54-automate-sensor-service-startup">5.4 Automate sensor service startup</a>
+<a class="toc-sub" href="#55-prove-packet-visibility">5.5 Prove packet visibility</a>
+<a href="#6-vm-3-ot-gateway">6. VM 3 — OT-Gateway</a>
+<a class="toc-sub" href="#61-create-and-install-opnsense">6.1 Create and install OPNsense</a>
+<a class="toc-sub" href="#62-assign-zone-interfaces">6.2 Assign zone interfaces</a>
+<a class="toc-sub" href="#63-define-firewall-policy">6.3 Define firewall policy</a>
+<a class="toc-sub" href="#64-verify">6.4 Verify</a>
+<a href="#7-vm-4-ot-supervisory">7. VM 4 — OT-Supervisory</a>
+<a class="toc-sub" href="#71-create-and-network">7.1 Create and network</a>
+<a class="toc-sub" href="#72-install-and-configure-fuxa">7.2 Install and configure FUXA</a>
+<a class="toc-sub" href="#73-install-wazuh-agent-and-test-tools">7.3 Install Wazuh Agent and test tools</a>
+<a href="#8-vm-5-ot-field-sim">8. VM 5 — OT-Field-Sim</a>
+<a class="toc-sub" href="#81-confirm-network-and-persist-return-routing">8.1 Confirm network and persist return routing</a>
+<a class="toc-sub" href="#82-install-common-tools">8.2 Install common tools</a>
+<a class="toc-sub" href="#83-modbus-tcp-pymodbus-at-1921681010502">8.3 Modbus TCP — Pymodbus at <code>192.168.10.10:502</code></a>
+<a class="toc-sub" href="#84-dnp3-step-function-io-example-at-192168101120000">8.4 DNP3 — Step Function I/O example at <code>192.168.10.11:20000</code></a>
+<a class="toc-sub" href="#85-ethernetipcip-cpppo-at-192168101244818">8.5 EtherNet/IP/CIP — cpppo at <code>192.168.10.12:44818</code></a>
+<a class="toc-sub" href="#86-field-sim-service-troubleshooting-commands">8.6 Field-Sim service troubleshooting commands</a>
+<a href="#9-start-and-practice-the-lab">9. Start and practice the lab</a>
+<a class="toc-sub" href="#91-safe-startup-order">9.1 Safe startup order</a>
+<a class="toc-sub" href="#92-essential-ready-checks-by-vm">9.2 Essential ready checks by VM</a>
+<a class="toc-sub" href="#93-benign-protocol-practice-sequence">9.3 Benign protocol practice sequence</a>
+<a class="toc-sub" href="#94-lab-practice-generate-capture-and-analyze-protocol-traffic">9.4 Lab Practice — Generate, Capture, and Analyze Protocol Traffic</a>
+<a class="toc-sub" href="#95-detection-pipeline">9.5 Detection pipeline</a>
+<a class="toc-sub" href="#96-end-to-end-benign-suricata-alert-in-wazuh">9.6 End-to-end benign Suricata alert in Wazuh</a>
+<a class="toc-sub" href="#97-vulnerability-inhouse-reproduction">9.7 Vulnerability inhouse reproduction</a>
+<a href="#10-troubleshooting">10. Troubleshooting</a>
+<a class="toc-sub" href="#101-no-address-or-wrong-subnet">10.1 No address or wrong subnet</a>
+<a class="toc-sub" href="#102-ssh-times-out-but-firewall-log-says-pass">10.2 SSH times out but firewall log says pass</a>
+<a class="toc-sub" href="#103-tcp-timeout-vs-connection-refused">10.3 TCP timeout vs connection refused</a>
+<a class="toc-sub" href="#104-sensor-sees-no-traffic">10.4 Sensor sees no traffic</a>
+<a class="toc-sub" href="#105-dnp3-listener-missing">10.5 DNP3 listener missing</a>
+<a class="toc-sub" href="#106-dnspackage-downloads-fail">10.6 DNS/package downloads fail</a>
+<a class="toc-sub" href="#107-netplan-changes-revert-or-disconnect">10.7 Netplan changes revert or disconnect</a>
+<a class="toc-sub" href="#108-service-fails-to-start">10.8 Service fails to start</a>
+<a href="#11-reset-snapshots-and-completion">11. Reset, snapshots, and completion</a>
+<a class="toc-sub" href="#111-snapshot-checkpoints">11.1 Snapshot checkpoints</a>
+<a class="toc-sub" href="#112-completion-checklist">11.2 Completion checklist</a>
+<a href="#12-references">12. References</a>
+</nav>
+<main>
+<h1 id="otics-security-lab">OT/ICS Security Lab</h1>
+<h2 id="virtualbox-build-operations-troubleshooting-and-practice-manual">VirtualBox Build, Operations, Troubleshooting, and Practice Manual</h2>
+<p><strong>Version:</strong> 1.0<br><strong>Updated:</strong> 2026-11-04<br><strong>Platform:</strong> VirtualBox on Windows; guest systems are Ubuntu Server/Desktop, OPNsense, and Debian 13<br><strong>Purpose:</strong> Build and operate an isolated five-VM OT/ICS security lab using a Purdue-style segmented network, Wazuh, Zeek, Suricata, and protocol simulators. </p>
+<blockquote><strong>Safety:</strong> This is a contained training lab. Never connect its OT interfaces to a production network or bridge them to the host LAN. Use only test systems and data that you own or are authorized to assess. Take snapshots before major changes and before exercises.</blockquote>
+<h2 id="quick-navigation">Quick navigation</h2>
+<ul>
+<li><a href="#1-lab-at-a-glance" target="_blank" rel="noopener noreferrer">1. Lab at a glance</a></li>
+<li><a href="#2-before-you-start" target="_blank" rel="noopener noreferrer">2. Before you start</a></li>
+<li><a href="#3-configure-the-virtualbox-networks" target="_blank" rel="noopener noreferrer">3. Configure the VirtualBox networks</a></li>
+<li><a href="#4-vm-1-ot-dmz-soc" target="_blank" rel="noopener noreferrer">4. VM 1 — OT-DMZ-SOC</a></li>
+<li><a href="#5-vm-2-ot-sensor-node" target="_blank" rel="noopener noreferrer">5. VM 2 — OT-Sensor-Node</a></li>
+<li><a href="#6-vm-3-ot-gateway" target="_blank" rel="noopener noreferrer">6. VM 3 — OT-Gateway</a></li>
+<li><a href="#7-vm-4-ot-supervisory" target="_blank" rel="noopener noreferrer">7. VM 4 — OT-Supervisory</a></li>
+<li><a href="#8-vm-5-ot-field-sim" target="_blank" rel="noopener noreferrer">8. VM 5 — OT-Field-Sim</a></li>
+<li><a href="#9-start-and-practice-the-lab" target="_blank" rel="noopener noreferrer">9. Start and practice the lab</a></li>
+<li><a href="#97-vulnerability-inhouse-reproduction" target="_blank" rel="noopener noreferrer">9.7 Vulnerability inhouse reproduction</a></li>
+<li><a href="#10-troubleshooting" target="_blank" rel="noopener noreferrer">10. Troubleshooting</a></li>
+<li><a href="#11-reset-snapshots-and-completion" target="_blank" rel="noopener noreferrer">11. Reset, snapshots, and completion</a></li>
+<li><a href="#12-references" target="_blank" rel="noopener noreferrer">12. References</a></li>
+</ul>
+<h2 id="1-lab-at-a-glance">1. Lab at a glance</h2>
+<h3 id="11-network-map">1.1 Network map</h3>
+<p><img src="manual-assets/Flow%20Diagram.png" alt="OT/ICS lab flow and VM topology" loading="lazy"> </p>
+<p>The five-VM design separates the field, supervisory, operations, and DMZ networks. OPNsense routes between zones and enforces policy. The sensor VM has management and capture interfaces; VirtualBox Internal Networks are <strong>not</strong> guaranteed to provide switch-port mirroring. Verify packet visibility before relying on Zeek or Suricata. </p>
+<h3 id="12-vm-inventory">1.2 VM inventory</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>VM</th>
+<th>Hostname / role</th>
+<th>OS</th>
+<th>Suggested resources</th>
+<th>Primary address(es)</th>
+</tr></thead><tbody>
+<tr>
+<td>VM 1</td>
+<td><code>OT-DMZ-SOC</code> — Wazuh Manager, Indexer, Dashboard</td>
+<td>Ubuntu Server 22.04 LTS</td>
+<td>4 vCPU, 8 GB RAM, 80 GB disk</td>
+<td><code>192.168.35.10/24</code></td>
+</tr>
+<tr>
+<td>VM 2</td>
+<td><code>OT-Sensor-Node</code> — Zeek, Suricata, correlator, Wazuh Agent</td>
+<td>Ubuntu Server 22.04 LTS</td>
+<td>2 vCPU, 4 GB RAM, 40 GB disk</td>
+<td><code>192.168.30.5/24</code>; aliases <code>.6</code>, <code>.8</code></td>
+</tr>
+<tr>
+<td>VM 3</td>
+<td><code>OT-Gateway</code> — zone router and firewall</td>
+<td>OPNsense</td>
+<td>2 vCPU, 3 GB RAM, 20 GB disk</td>
+<td><code>.1</code> on each zone</td>
+</tr>
+<tr>
+<td>VM 4</td>
+<td><code>OT-Supervisory</code> — FUXA HMI and engineering/test workstation</td>
+<td>Ubuntu Desktop 22.04 LTS</td>
+<td>2 vCPU, 4 GB RAM, 60 GB disk</td>
+<td><code>192.168.20.20/24</code>; alias <code>.50/32</code></td>
+</tr>
+<tr>
+<td>VM 5</td>
+<td><code>OT-Field-Sim</code> — Modbus, DNP3, EtherNet/IP/CIP targets</td>
+<td>Debian 13</td>
+<td>1 vCPU, 2 GB RAM, 30 GB disk</td>
+<td><code>192.168.10.10/24</code>; aliases <code>.11/32</code>, <code>.12/32</code></td>
+</tr>
+</tbody></table></div>
+<p>The recommended host has 32 GB RAM; 24 GB is a practical minimum. Reduce allocations or run fewer VMs at once on a smaller host. Address aliases are additional addresses on the same guest, not separate hosts or security boundaries. </p>
+<h3 id="13-networks-gateways-and-services">1.3 Networks, gateways, and services</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Purdue tier</th>
+<th>VirtualBox Internal Network</th>
+<th>Subnet / gateway</th>
+<th>Intended members</th>
+</tr></thead><tbody>
+<tr>
+<td>Level 3.5 DMZ</td>
+<td><code>vSwitch_L35_DMZ</code></td>
+<td><code>192.168.35.0/24</code>, gateway <code>.35.1</code></td>
+<td>VM 1</td>
+</tr>
+<tr>
+<td>Level 3 Operations</td>
+<td><code>vSwitch_L3_Ops</code></td>
+<td><code>192.168.30.0/24</code>, gateway <code>.30.1</code></td>
+<td>VM 2 management</td>
+</tr>
+<tr>
+<td>Level 2 Supervisory</td>
+<td><code>vSwitch_L2_Supervisory</code></td>
+<td><code>192.168.20.0/24</code>, gateway <code>.20.1</code></td>
+<td>VM 4</td>
+</tr>
+<tr>
+<td>Level 1 Field</td>
+<td><code>vSwitch_L1_Field</code></td>
+<td><code>192.168.10.0/24</code>, gateway <code>.10.1</code></td>
+<td>VM 5</td>
+</tr>
+</tbody></table></div>
+<p>VM 3 connects to all four networks. NAT is optional and for controlled package downloads only. VM 1 may also use Host-only Adapter #1 (<code>192.168.56.0/24</code>) for Windows-host administration; it is not an OT segment. </p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Target service</th>
+<th>Address</th>
+<th>Protocol</th>
+</tr></thead><tbody>
+<tr>
+<td>Wazuh Dashboard</td>
+<td><code>https://192.168.35.10</code></td>
+<td>HTTPS</td>
+</tr>
+<tr>
+<td>Wazuh Agent communication</td>
+<td><code>192.168.35.10:1514</code></td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>Modbus TCP simulator</td>
+<td><code>192.168.10.10:502</code></td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>DNP3 outstation</td>
+<td><code>192.168.10.11:20000</code></td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>EtherNet/IP/CIP simulator</td>
+<td><code>192.168.10.12:44818</code></td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>FUXA</td>
+<td><code>http://192.168.20.20:1881</code></td>
+<td>HTTP</td>
+</tr>
+<tr>
+<td>SSH to Field-Sim</td>
+<td><code>192.168.10.10:22</code></td>
+<td>TCP</td>
+</tr>
+</tbody></table></div>
+<h3 id="14-current-verified-field-sim-state">1.4 Current verified Field-Sim state</h3>
+<ul>
+<li>Debian 13 hostname <code>ot-field-sim</code>; NAT <code>enp0s3</code> at <code>10.0.2.15/24</code>.</li>
+<li>OT <code>enp0s8</code> at <code>192.168.10.10/24</code>, with aliases <code>192.168.10.11/32</code> and <code>192.168.10.12/32</code>.</li>
+<li>The OT interface uses ifupdown (<code>/etc/network/interfaces</code>), not Netplan.</li>
+<li>OPNsense OPT3 is <code>192.168.10.1/24</code>; DHCP reservation <code>.10</code> is for MAC <code>08:00:27:71:5e:22</code>.</li>
+<li>SSH from VM 4 to Field-Sim succeeds after adding the return route <code>192.168.20.20/32 via 192.168.10.1 dev enp0s8</code>.</li>
+<li>Persist the route with ifupdown and verify after reboot. NAT remains the preferred default route for package downloads.</li>
+<li>Simulator deployment remains in progress; check listening sockets before treating any protocol as ready.</li>
+</ul>
+<h2 id="2-before-you-start">2. Before you start</h2>
+<h3 id="21-download-operating-systems">2.1 Download operating systems</h3>
+<p>Use official sources and verify checksums/signatures before booting installer media. </p>
+<ul>
+<li>VM 1 and VM 2: <a href="https://releases.ubuntu.com/22.04/" target="_blank" rel="noopener noreferrer">Ubuntu Server 22.04 LTS AMD64</a>.</li>
+<li>VM 3: <a href="https://opnsense.org/download/" target="_blank" rel="noopener noreferrer">OPNsense AMD64 DVD</a> and <a href="https://docs.opnsense.org/manual/virtuals.html" target="_blank" rel="noopener noreferrer">VM guidance</a>.</li>
+<li>VM 4: <a href="https://releases.ubuntu.com/22.04/" target="_blank" rel="noopener noreferrer">Ubuntu Desktop 22.04 LTS AMD64</a>.</li>
+<li>VM 5: <a href="https://www.debian.org/distrib/" target="_blank" rel="noopener noreferrer">Debian stable AMD64 netinst</a>.</li>
+</ul>
+<h3 id="22-operational-conventions">2.2 Operational conventions</h3>
+<ul>
+<li>Run commands in the VM named in the section heading; commands are not interchangeable across guests.</li>
+<li>On Linux, <code>$</code> denotes the ordinary user shell; <code>sudo</code> elevates only the specific command.</li>
+<li>Do not paste example commands with placeholder values unchanged. Confirm interface names, MAC addresses, IPs, and service versions first.</li>
+<li>Use each VM&#39;s VirtualBox console when changing its active network configuration. Keep an SSH session from being disconnected by network changes.</li>
+<li>The SSH account on Field-Sim is <code>ot-sim</code>. Accept a host-key prompt only after confirming you reached the intended lab VM.</li>
+<li>Keep screenshots/notes of VirtualBox adapter-to-MAC mappings. Device names such as <code>enp0s8</code>, <code>le2</code>, or <code>em0</code> can differ between builds.</li>
+</ul>
+<h2 id="3-configure-the-virtualbox-networks">3. Configure the VirtualBox networks</h2>
+<h3 id="31-create-the-four-isolated-internal-networks">3.1 Create the four isolated Internal Networks</h3>
+<p>In VirtualBox, use these names exactly. Internal Networks are created by assigning the same name to each VM&#39;s adapter; do not enable VirtualBox DHCP on them. </p>
+<ol>
+<li><code>vSwitch_L35_DMZ</code></li>
+<li><code>vSwitch_L3_Ops</code></li>
+<li><code>vSwitch_L2_Supervisory</code></li>
+<li><code>vSwitch_L1_Field</code></li>
+</ol>
+<p>Do not use Bridged networking for any OT interface. Enable <strong>Cable Connected</strong>. Only VM 2&#39;s dedicated capture NICs should use <strong>Promiscuous Mode: Allow All</strong>; this setting alone does not create a mirror/SPAN feed. </p>
+<h3 id="32-attach-vm-adapters">3.2 Attach VM adapters</h3>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>VM</th>
+<th>Adapter connections</th>
+</tr></thead><tbody>
+<tr>
+<td>VM 1</td>
+<td>NAT temporarily; <code>vSwitch_L35_DMZ</code>; optional Host-only Adapter #1</td>
+</tr>
+<tr>
+<td>VM 2</td>
+<td><code>vSwitch_L3_Ops</code> management; <code>vSwitch_L2_Supervisory</code> capture; <code>vSwitch_L1_Field</code> capture</td>
+</tr>
+<tr>
+<td>VM 3</td>
+<td>NAT optionally; all four Internal Networks</td>
+</tr>
+<tr>
+<td>VM 4</td>
+<td><code>vSwitch_L2_Supervisory</code></td>
+</tr>
+<tr>
+<td>VM 5</td>
+<td>NAT temporarily; <code>vSwitch_L1_Field</code></td>
+</tr>
+</tbody></table></div>
+<p>VM 3&#39;s adapter-to-OPNsense mapping observed in this lab is: <code>le0</code> = NAT/WAN, <code>le2</code> = Level 2/LAN, <code>em0</code> = DMZ/OPT1, <code>le1</code> = Operations/OPT2, and <code>le3</code> = Field/OPT3. Confirm against MAC addresses in your VirtualBox configuration before assigning interfaces. To configure Adapter 5 while the VM is powered off: </p>
+<p><strong>Purpose:</strong> Attach the fifth OPNsense NIC to the Field internal switch if Adapter 5 is the Field interface in your layout. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-powershell">&amp; &quot;$env:ProgramFiles\Oracle\VirtualBox\VBoxManage.exe&quot; modifyvm &quot;OT-Gateway&quot; --nic5 intnet --intnet5 &quot;vSwitch_L1_Field&quot; --nictype5 82540EM --cableconnected5 on</code></pre></div>
+<p><strong>Purpose:</strong> Verify the adapter connection and cable state without relying on the four-tab GUI. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-powershell">&amp; &quot;$env:ProgramFiles\Oracle\VirtualBox\VBoxManage.exe&quot; showvminfo &quot;OT-Gateway&quot; --machinereadable | Select-String &#39;^(nic5|intnet5|cableconnected5|macaddress5)=&#39;</code></pre></div>
+<h3 id="33-dhcp-static-addresses-and-reservations">3.3 DHCP, static addresses, and reservations</h3>
+<p>Use OPNsense DHCP reservations for VM 2 <code>.30.5</code>, VM 4 <code>.20.20</code>, and VM 5 <code>.10.10</code>; bind each reservation to the MAC of that VM&#39;s OT-facing adapter. Keep pools away from gateways, reservations, and aliases. Example dynamic ranges are <code>.100</code>–<code>.199</code> within each client subnet. VM 1&#39;s DMZ IP is static. Configure the VM 5 aliases and supervisory return route persistently. </p>
+<h2 id="4-vm-1-ot-dmz-soc">4. VM 1 — OT-DMZ-SOC</h2>
+<p><strong>Role:</strong> Ubuntu Server; Wazuh Manager, Indexer, and Dashboard. ATT&amp;CK Navigator is optional. Do not install a second search/index stack alongside Wazuh Indexer. </p>
+<h3 id="41-create-and-install">4.1 Create and install</h3>
+<ol>
+<li>Create VM <code>OT-DMZ-SOC</code>: Ubuntu 64-bit, 4 vCPU, 8 GB RAM, 80 GB disk.</li>
+<li>Attach Adapter 1 to temporary NAT, Adapter 2 to <code>vSwitch_L35_DMZ</code>, and optionally Adapter 3 to Host-only Adapter #1 (<code>192.168.56.1/24</code> host).</li>
+<li>Install Ubuntu Server without a desktop. Set hostname <code>ot-dmz-soc</code>; create a non-root administrator and optionally install OpenSSH.</li>
+<li>Identify NICs by MAC, not by assumed Linux names.</li>
+</ol>
+<p><strong>Purpose:</strong> Show the guest NIC names and MAC addresses so the DMZ, NAT, and host-only links can be mapped safely. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -br link
+ip link</code></pre></div>
+<h3 id="42-configure-network">4.2 Configure network</h3>
+<p>Assign <code>192.168.35.10/24</code> to the NIC attached to <code>vSwitch_L35_DMZ</code>. Keep NAT DHCP only during the controlled update stage; host-only DHCP is optional and must not install a default route. Configure routes to <code>.10.0/24</code>, <code>.20.0/24</code>, and <code>.30.0/24</code> via <code>192.168.35.1</code> only after OPNsense routing is enabled. Use Netplan and apply from the VM console. </p>
+<p>Example Netplan layout (replace interface names after matching their MACs): </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-yaml">network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: true
+    enp0s8:
+      dhcp4: false
+      addresses:
+        - 192.168.35.10/24
+        - 192.168.35.15/32
+      routes:
+        - to: 192.168.10.0/24
+          via: 192.168.35.1
+        - to: 192.168.20.0/24
+          via: 192.168.35.1
+        - to: 192.168.30.0/24
+          via: 192.168.35.1
+    enp0s9:
+      dhcp4: true
+      dhcp4-overrides:
+        use-routes: false</code></pre></div>
+<p>Here <code>enp0s3</code> is temporary NAT, <code>enp0s8</code> is DMZ, and <code>enp0s9</code> is optional host-only. Do not copy these names unless your MAC mapping matches. </p>
+<p><strong>Purpose:</strong> Check active Netplan files and cloud-init status before troubleshooting a configuration that reverts after restart. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ls -l /etc/netplan/
+sudo cloud-init status --long</code></pre></div>
+<p><strong>Purpose:</strong> Validate and apply a Netplan change; confirm <code>netplan try</code> from the console before accepting it. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo netplan generate
+sudo netplan try</code></pre></div>
+<p>Expected: <code>ip -br address</code> shows the DMZ <code>.35.10/24</code>; <code>ip route</code> shows DMZ gateway routes only after OPNsense is configured. Do not disable cloud-init networking or move its Netplan file unless the active config is verified and backed up. </p>
+<h3 id="43-install-wazuh">4.3 Install Wazuh</h3>
+<p>Follow the current <a href="https://documentation.wazuh.com/current/quickstart.html" target="_blank" rel="noopener noreferrer">Wazuh all-in-one quickstart</a> on this VM. Wazuh&#39;s installer and resource requirements change; use the official current instructions and retain the generated credentials securely. Configure OPNsense to permit intended agent traffic to <code>192.168.35.10:1514/TCP</code>; allow enrollment <code>1515/TCP</code> only while enrolling agents. Restrict administrative/API access. </p>
+<p><strong>Purpose:</strong> Confirm Wazuh components and the HTTPS dashboard are running after installation. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl --no-pager --type=service --state=running | grep -i wazuh
+sudo ss -lntp</code></pre></div>
+<p>Open <code>https://192.168.35.10</code> from a permitted lab client. A self-signed certificate warning is expected; verify the address and lab gateway before proceeding. </p>
+<h3 id="44-optional-install-mitre-attck-navigator">4.4 Optional — install MITRE ATT&amp;CK Navigator</h3>
+<p>Navigator is an optional web application for viewing and annotating ATT&amp;CK matrices. This guide uses the stable <code>v5.3.2</code> release. Keep it on the separate DMZ address <code>192.168.35.15</code>; do not replace Wazuh&#39;s <code>192.168.35.10</code> address or install another search/index service. </p>
+<p>The Netplan example in section 4.2 assigns <code>192.168.35.15/32</code> as a persistent secondary address on the DMZ interface. Confirm it is present before starting the container: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -4 -br address</code></pre></div>
+<p>Install Docker Engine from Docker&#39;s official Ubuntu apt repository. These commands assume the VM has controlled outbound access for package and image downloads: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo apt update
+sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+  -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+sudo tee /etc/apt/sources.list.d/docker.sources &gt; /dev/null &lt;&lt;EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release &amp;&amp; echo &quot;${UBUNTU_CODENAME:-$VERSION_CODENAME}&quot;)
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+sudo docker run hello-world</code></pre></div>
+<p>Clone the selected MITRE release and build from the repository root; its production <code>Dockerfile</code> is at that level (not inside <code>nav-app</code>): </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">git clone --depth 1 --branch v5.3.2 https://github.com/mitre-attack/attack-navigator.git
+cd attack-navigator
+sudo docker build -t attack-navigator:local .</code></pre></div>
+<p>Publish the container only on the Navigator address, using host port <code>8080</code>: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo docker run -d \
+  --name attack-navigator \
+  --restart unless-stopped \
+  -p 192.168.35.15:8080:80 \
+  attack-navigator:local</code></pre></div>
+<p>Verify the container and HTTP response, then open <code>http://192.168.35.15:8080</code> from an authorized lab client: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo docker ps
+sudo ss -lntp | grep 8080
+curl -I http://192.168.35.15:8080</code></pre></div>
+<p>For clients outside the DMZ subnet, add a narrowly scoped OPNsense rule for the authorized source to <code>192.168.35.15</code> TCP/8080. Docker-published ports may bypass host <code>ufw</code> rules; do not rely on <code>ufw</code> alone to restrict access. Navigator layers are handled in the browser, so export and back up any layers you need to retain. </p>
+<h3 id="45-verify-and-snapshot">4.5 Verify and snapshot</h3>
+<p>Confirm the dashboard loads, save credentials securely, and take the VM 1 baseline snapshot before enrolling agents or adding custom rules. </p>
+<h2 id="5-vm-2-ot-sensor-node">5. VM 2 — OT-Sensor-Node</h2>
+<p><strong>Role:</strong> Ubuntu Server; Zeek with the selected ICSNPP analyzers, Suricata, Go correlator, and one Wazuh Agent. </p>
+<h3 id="51-create-and-configure-network">5.1 Create and configure network</h3>
+<p>Create VM <code>OT-Sensor-Node</code>: 2 vCPU, 4 GB RAM, 40 GB disk. Attach the management NIC to <code>vSwitch_L3_Ops</code>; attach two capture NICs to <code>vSwitch_L2_Supervisory</code> and <code>vSwitch_L1_Field</code>. Set both capture NICs to promiscuous <strong>Allow All</strong>. Do not bridge, forward, or assign default routes on the capture NICs. </p>
+<p>Reserve <code>192.168.30.5</code> for the management NIC. Add <code>192.168.30.6/32</code> and <code>192.168.30.8/32</code> as persistent aliases for the sensor service roles if using this addressing plan. The current observed reservation: MAC <code>08:00:27:60:1c:84</code>, host <code>ot-sensor-node</code>. Verify it matches the management NIC. </p>
+<p>Example Netplan layout for the observed mapping (management on <code>enp0s8</code>; change names if the MAC mapping differs): </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-yaml">network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      dhcp4: true
+      addresses: [192.168.30.6/32, 192.168.30.8/32]
+    enp0s9:
+      dhcp4: false
+      optional: true
+    enp0s10:
+      dhcp4: false
+      optional: true</code></pre></div>
+<p>Keep both capture NICs unnumbered, without a gateway or default route. Add an extra NIC stanza only if your actual VM has one. </p>
+<p><strong>Purpose:</strong> Confirm the running interface names and assigned addresses before changing Netplan. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -br link
+ip -br -4 address
+ip route</code></pre></div>
+<p><strong>Purpose:</strong> Validate and safely apply the management-NIC DHCP and alias configuration from the VM console. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo netplan generate
+sudo netplan try</code></pre></div>
+<h3 id="52-install-sensor-services">5.2 Install sensor services</h3>
+<p>Install Zeek, the ICSNPP analyzers compatible with that Zeek version, Suricata, <code>tcpdump</code>, <code>jq</code>, Go or the correlator binary, and the Wazuh Agent. Use the current official installation instructions for each package; pin versions after validation. Configure Zeek and Suricata to capture only on intended interfaces and write logs to their documented paths. Configure the correlator to normalize Zeek/Suricata events and write JSON to a dedicated log file. Add that file and relevant sensor logs to the Wazuh Agent&#39;s monitored log configuration. </p>
+<p><strong>Purpose:</strong> Check the expected sensor services and confirm their status before testing packet visibility. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl --no-pager --type=service --state=running | grep -E &#39;zeek|suricata|wazuh|correl&#39;
+sudo ss -lntp</code></pre></div>
+<h3 id="53-configure-the-go-correlator">5.3 Configure the Go correlator</h3>
+<p>The companion source and systemd units are in the <code>ot-correlator</code> directory beside this guide. Copy <code>main.go</code>, <code>main_test.go</code>, <code>go.mod</code>, <code>ot-correlator.service</code>, and <code>ot-zeek@.service</code> to the sensor using an approved transfer method. This correlator joins Suricata EVE <code>alert</code> records to Zeek JSON <code>conn.log</code> records by the bidirectional protocol/IP/port 5-tuple when their timestamps are within 10 seconds. It accepts Suricata timestamps with numeric timezone offsets both with and without a colon (for example, <code>+00:00</code> and <code>+0000</code>). It writes matching records as JSONL; unmatched records are not emitted. </p>
+<p>Verify the actual capture interface names before using the lab&#39;s <code>enp0s9</code>/<code>enp0s10</code> examples: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -br link</code></pre></div>
+<p>Zeek&#39;s default connection logs are tab-separated. Enable the JSON log writer in the Zeek site script, preserving existing entries: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">grep -qxF &#39;@load policy/tuning/json-logs.zeek&#39; /opt/zeek/share/zeek/site/local.zeek \
+  || echo &#39;@load policy/tuning/json-logs.zeek&#39; | sudo tee -a /opt/zeek/share/zeek/site/local.zeek</code></pre></div>
+<p>After confirming Zeek and Suricata are installed/configured on the mapped capture interfaces, build and test the correlator: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo apt update
+sudo apt install -y golang-go jq
+cd /path/to/ot-correlator
+go test ./...
+go build -o ot-correlator .
+sudo install -o root -g root -m 0755 ot-correlator /usr/local/bin/ot-correlator
+sudo install -d -o root -g wazuh -m 0750 /var/log/ot-correlator</code></pre></div>
+<p>For an existing installation, transfer the updated <code>main.go</code> and <code>main_test.go</code> to the sensor before rebuilding. After installing the rebuilt binary, restart the service to apply the parser update: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl restart ot-correlator.service
+sudo journalctl -u ot-correlator -n 30 --no-pager</code></pre></div>
+<p>Install the Zeek template unit before starting its instances. It creates the per-interface log directory before entering it; using <code>WorkingDirectory=/var/log/zeek/%i</code> with an <code>ExecStartPre</code> directory-creation command fails because systemd changes directories before executing pre-start commands. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo install -o root -g root -m 0644 ot-zeek@.service /etc/systemd/system/ot-zeek@.service
+sudo install -o root -g root -m 0644 ot-correlator.service /etc/systemd/system/ot-correlator.service
+sudo systemctl daemon-reload</code></pre></div>
+<p>Review the correlator unit&#39;s Zeek paths against the actual interface names, then start the sensor inputs and correlator: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl restart suricata.service
+sudo systemctl restart ot-zeek@enp0s9.service ot-zeek@enp0s10.service
+sudo systemctl enable --now ot-correlator
+sudo systemctl status ot-correlator --no-pager
+sudo journalctl -u ot-correlator -n 50 --no-pager</code></pre></div>
+<p>Check that Zeek is writing JSON <code>conn.log</code> records and Suricata is writing EVE alerts: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo jq -c &#39;select(.ts != null and .id != null and .proto != null)&#39; /var/log/zeek/enp0s9/conn.log | tail
+sudo jq -c &#39;select(.event_type == &quot;alert&quot;)&#39; /var/log/suricata/eve.json | tail</code></pre></div>
+<p>No correlator output is expected until an alert and a matching Zeek connection are both observed within the 10-second window. A quiet alert stream is not by itself evidence of a failure. </p>
+<p>Add this block inside the existing <code>&lt;ossec_config&gt;</code> element in <code>/var/ossec/etc/ossec.conf</code> so the Sensor&#39;s Wazuh Agent forwards the correlated JSONL: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-xml">&lt;localfile&gt;
+  &lt;location&gt;/var/log/ot-correlator/correlated.jsonl&lt;/location&gt;
+  &lt;log_format&gt;json&lt;/log_format&gt;
+&lt;/localfile&gt;</code></pre></div>
+<p>Restart the agent and verify its state/log: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl restart wazuh-agent
+sudo systemctl is-active wazuh-agent
+sudo tail -n 30 /var/ossec/logs/ossec.log</code></pre></div>
+<p>The correlator runs as root with primary group <code>wazuh</code>; its JSONL output is group-readable by the Wazuh Agent. Preserve this directory/file ownership so the agent can read the monitored log. </p>
+<p>This forwards events to Wazuh; generating Wazuh alerts from them may require a separate custom rule. See <code>ot-correlator/README.md</code> for details. A passive correlator does not open a listening port, so <code>ss -lntp</code> is not a health check. </p>
+<h3 id="54-automate-sensor-service-startup">5.4 Automate sensor service startup</h3>
+<p>The companion <code>ot-correlator/initialize.sh</code> checks Suricata, Zeek on both capture interfaces, the Wazuh Agent, and the correlator. It enables each service for future boots, starts any service that is not active, and prints a concise per-service result. The systemd boot unit routes this output to the journal, not the interactive console. </p>
+<p>With the VirtualBox share mounted at <code>/media/sf_shared_folder</code> and the files placed in its <code>ot-correlator</code> directory, copy them into the sensor user&#39;s home directory. VirtualBox shared-folder copies may be root-owned and use Windows CRLF line endings; convert both files before installing: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mkdir -p &quot;$HOME/ot-correlator&quot;
+sudo cp -v /media/sf_shared_folder/ot-correlator/{initialize.sh,ot-sensor-initialize.service} &quot;$HOME/ot-correlator/&quot;
+sudo sed -i &#39;s/\r$//&#39; &quot;$HOME/ot-correlator/initialize.sh&quot; &quot;$HOME/ot-correlator/ot-sensor-initialize.service&quot;
+sudo bash -n &quot;$HOME/ot-correlator/initialize.sh&quot;
+
+sudo install -o root -g root -m 0755 &quot;$HOME/ot-correlator/initialize.sh&quot; /usr/local/sbin/initialize.sh
+sudo install -o root -g root -m 0644 &quot;$HOME/ot-correlator/ot-sensor-initialize.service&quot; /etc/systemd/system/ot-sensor-initialize.service
+sudo systemctl daemon-reload
+sudo systemctl reset-failed ot-sensor-initialize.service
+sudo systemctl enable --now ot-sensor-initialize.service</code></pre></div>
+<p>If the share is mounted elsewhere, replace <code>/media/sf_shared_folder</code> with its actual mount path. The source files can remain root-owned; <code>sudo</code> is used for the copy, line-ending conversion, validation, and installation. </p>
+<p>If <code>ot-sensor-initialize.service</code> stays <code>activating</code> and its process is waiting on <code>systemctl start suricata.service</code>, check for conflicting systemd ordering: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl list-jobs --no-pager
+sudo systemctl cat ot-sensor-initialize.service</code></pre></div>
+<p>The initializer starts each sensor service synchronously. Its unit must not declare <code>Before=</code> for Suricata, Zeek, Wazuh Agent, or the correlator, because that can make a service wait for the initializer while the initializer waits for that service. Install the corrected unit and restart the initializer: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo install -o root -g root -m 0644 &quot;$HOME/ot-correlator/ot-sensor-initialize.service&quot; /etc/systemd/system/ot-sensor-initialize.service
+sudo systemctl stop ot-sensor-initialize.service
+sudo systemctl daemon-reload
+sudo systemctl reset-failed ot-sensor-initialize.service
+sudo systemctl start ot-sensor-initialize.service</code></pre></div>
+<p>If the initializer still waits, inspect the pending jobs and the service it is starting, for example <code>sudo journalctl -u suricata.service -n 50 --no-pager</code>; do not assume the ordering issue is the only possible cause. </p>
+<p><strong>Purpose:</strong> Review the boot initializer result and verify all five sensor services are active. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl status ot-sensor-initialize.service --no-pager
+sudo journalctl -u ot-sensor-initialize.service -n 20 --no-pager
+sudo systemctl is-active suricata.service ot-zeek@enp0s9.service ot-zeek@enp0s10.service wazuh-agent.service ot-correlator.service</code></pre></div>
+<p>To run the check manually, use <code>sudo /usr/local/sbin/initialize.sh</code>. If any service fails, inspect its journal with <code>sudo journalctl -u &lt;service-name&gt; -n 50 --no-pager</code>. The initializer exits unsuccessfully if a required unit is missing, cannot be started, or cannot be enabled for boot. </p>
+<h3 id="55-prove-packet-visibility">5.5 Prove packet visibility</h3>
+<p>Generate benign traffic from VM 4 to one simulator while capturing on VM 2. Internal Networks are not SPAN ports; if the sensor does not see routed traffic, use a mirror-capable virtual switch or redesign the capture topology rather than assuming an alert pipeline works. </p>
+<p><strong>Purpose:</strong> Capture traffic on the intended sensor interface while a lab connection is tested. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo tcpdump -ni &lt;capture-interface&gt; &#39;host 192.168.20.20 and tcp&#39;</code></pre></div>
+<p>Replace <code>&lt;capture-interface&gt;</code> with the interface confirmed from VirtualBox/MAC mapping. Stop capture with Ctrl+C. Enroll the sensor&#39;s single Wazuh Agent at <code>192.168.35.10</code> only after routing and TCP/1514 access are verified. </p>
+<h2 id="6-vm-3-ot-gateway">6. VM 3 — OT-Gateway</h2>
+<p><strong>Role:</strong> OPNsense inter-zone routing, DHCP, and firewall enforcement. Do not configure Linux IP forwarding; this VM uses OPNsense. </p>
+<h3 id="61-create-and-install-opnsense">6.1 Create and install OPNsense</h3>
+<p>Create <code>OT-Gateway</code>: FreeBSD 64-bit, 2 vCPU, at least 3 GB RAM, 20 GB disk. Attach the internal networks from section 3 and optional NAT as WAN. Install the AMD64 DVD image to the VM&#39;s virtual disk, remove the ISO, reboot, then map each interface by its MAC. Preserve verified adapter order; do not blindly copy interface names from another VM. </p>
+<p>If VirtualBox reports <code>CPU doesn&#39;t support long mode</code>, check host virtualization in Task Manager/BIOS and VM acceleration settings. Do not change firewall or guest IPs to fix a CPU virtualization problem. </p>
+<h3 id="62-assign-zone-interfaces">6.2 Assign zone interfaces</h3>
+<p>In the lab&#39;s observed order: </p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>OPNsense role</th>
+<th>Device</th>
+<th>Address</th>
+</tr></thead><tbody>
+<tr>
+<td>WAN</td>
+<td><code>le0</code>, NAT</td>
+<td>DHCP</td>
+</tr>
+<tr>
+<td>LAN / Level 2</td>
+<td><code>le2</code></td>
+<td><code>192.168.20.1/24</code></td>
+</tr>
+<tr>
+<td>OPT1 / DMZ</td>
+<td><code>em0</code></td>
+<td><code>192.168.35.1/24</code></td>
+</tr>
+<tr>
+<td>OPT2 / Operations</td>
+<td><code>le1</code></td>
+<td><code>192.168.30.1/24</code></td>
+</tr>
+<tr>
+<td>OPT3 / Field</td>
+<td><code>le3</code></td>
+<td><code>192.168.10.1/24</code></td>
+</tr>
+</tbody></table></div>
+<p>At the console, assign interfaces by the observed MAC mapping, then set IPv4 addresses. Internal interfaces use static addresses and no upstream gateway; WAN remains DHCP. Confirm the console summary before saving. Configure Dnsmasq/ DHCP pools on LAN, OPT2, and OPT3 as needed; keep DMZ static. Create reservations for VMs 2, 4, and 5 by their actual MACs. </p>
+<h3 id="63-define-firewall-policy">6.3 Define firewall policy</h3>
+<p>Rules are evaluated on the interface where the traffic enters OPNsense. To explicitly allow VM 4 (<code>192.168.20.20/32</code>) to the field simulators, add these <strong>LAN inbound</strong> stateful TCP pass rules above any broad default allow rule: </p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Source</th>
+<th>Destination</th>
+<th>TCP destination port</th>
+</tr></thead><tbody>
+<tr>
+<td><code>192.168.20.20/32</code></td>
+<td><code>192.168.10.10/32</code></td>
+<td>502</td>
+</tr>
+<tr>
+<td><code>192.168.20.20/32</code></td>
+<td><code>192.168.10.11/32</code></td>
+<td>20000</td>
+</tr>
+<tr>
+<td><code>192.168.20.20/32</code></td>
+<td><code>192.168.10.12/32</code></td>
+<td>44818</td>
+</tr>
+</tbody></table></div>
+<p>Log temporarily during validation; Save and Apply. Do not add broad any-to-any policies to solve a single flow. Add separate minimum rules for VM 2&#39;s Wazuh traffic, VM 4-to-VM 1 Dashboard access, and package DNS/HTTP(S) only as needed. Deny unsolicited Level 1 initiation to supervisory/DMZ by default. A passing firewall log does not prove a target service is listening or that the return route is correct. </p>
+<h3 id="64-verify">6.4 Verify</h3>
+<p>From a client on each zone, verify its gateway, route, DHCP lease, and only approved inter-zone flows. Use OPNsense Live View filters to correlate source, destination, port, action, and interface during a live test. Do not interpret an outbound <code>pass</code> log line as proof that the TCP handshake completed. </p>
+<h2 id="7-vm-4-ot-supervisory">7. VM 4 — OT-Supervisory</h2>
+<p><strong>Role:</strong> Ubuntu Desktop; FUXA, Wazuh Agent, and authorized protocol testing. <code>.20</code> and <code>.50</code> are two addresses on the same VM, not separate security principals. </p>
+<h3 id="71-create-and-network">7.1 Create and network</h3>
+<p>Create <code>OT-Supervisory</code>: Ubuntu Desktop 22.04, 2 vCPU, 4 GB RAM, 60 GB disk. Attach its OT NIC to <code>vSwitch_L2_Supervisory</code>. Reserve <code>192.168.20.20</code> for that NIC&#39;s MAC and add alias <code>192.168.20.50/32</code> to the <strong>same interface</strong>. Set hostname <code>ot-supervisory</code>. Confirm <code>ip -br -4 address</code> and default route through <code>192.168.20.1</code>. </p>
+<p>Example Netplan layout (replace <code>enp0s8</code> with the Level 2 NIC confirmed by its MAC): </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-yaml">network:
+  version: 2
+  renderer: NetworkManager
+  ethernets:
+    enp0s8:
+      dhcp4: true
+      addresses: [192.168.20.50/32]</code></pre></div>
+<p>DHCP supplies primary <code>.20/24</code>, gateway, and DNS; the YAML adds <code>.50/32</code> as a second address on this same NIC. Do not attach <code>.50</code> to temporary NAT. </p>
+<h3 id="72-install-and-configure-fuxa">7.2 Install and configure FUXA</h3>
+<p>Install Docker using the official Docker Engine instructions for Ubuntu. Run FUXA bound only to the Supervisory address, with persistent volumes: </p>
+<p><strong>Purpose:</strong> Start FUXA on the Supervisory VM with persistent application data and no host-wide binding. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo docker run -d --name fuxa --restart unless-stopped \
+  -p 192.168.20.20:1881:1881 \
+  -v fuxa_appdata:/usr/src/app/FUXA/server/_appdata \
+  -v fuxa_db:/usr/src/app/FUXA/server/_db \
+  -v fuxa_logs:/usr/src/app/FUXA/server/_logs \
+  -v fuxa_images:/usr/src/app/FUXA/server/_images \
+  frangoteam/fuxa:latest</code></pre></div>
+<p>Open <code>http://192.168.20.20:1881/editor</code>. Install/enable the Modbus driver if necessary; add a Modbus TCP connection to <code>192.168.10.10:502</code>, unit ID 1, and start with a 1000 ms polling interval. Configure read-only tags after confirming the simulator&#39;s register mapping. Pin the tested image digest rather than relying on <code>latest</code>. </p>
+<p><strong>Configure a read-only Modbus connection and display in the FUXA editor</strong> </p>
+<p>In FUXA, open <strong>Connections settings</strong> (the devices/network icon). If a connection named <code>OpenPLC-FieldSim</code> already appears with type <code>Modbus TCP</code>, address <code>192.168.10.10:502</code>, <strong>Enabled</strong> <code>true</code>, and <strong>Status</strong> <code>OK</code>, keep and use that connection; do not create a duplicate. Select its pencil/edit control to confirm the target IP, port <code>502</code>, unit/slave ID <code>1</code>, and polling interval (use <code>1000 ms</code> for this lab). Save if changed. A green <code>OK</code> confirms connection health, but does not by itself prove a tag is being read or displayed. </p>
+<p>If no connection exists, select <strong>+</strong> on the Connections settings page and create one with a clear name such as <code>OpenPLC-FieldSim</code>, driver/type <strong>Modbus TCP</strong>, host <code>192.168.10.10</code>, port <code>502</code>, unit/slave ID <code>1</code>, and polling interval <code>1000 ms</code>; enable and save it. Field labels differ slightly between FUXA releases. The connection must show enabled and healthy before adding tags. </p>
+<p>Next open FUXA&#39;s <strong>Tags</strong> or <strong>Variables</strong> view, select <strong>+</strong>, and configure a tag for the existing <code>OpenPLC-FieldSim</code> device. In the <strong>Tag Property</strong> dialog, use these settings for a basic unsigned 16-bit holding-register read: </p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Tag Property field</th>
+<th>Example setting</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Device</strong></td>
+<td><code>OpenPLC-FieldSim</code></td>
+</tr>
+<tr>
+<td><strong>Tagname</strong></td>
+<td><code>HR_0_Value</code></td>
+</tr>
+<tr>
+<td><strong>Register</strong></td>
+<td><code>Holding Registers (Read/Write 400001-465535)</code></td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td><code>UINT16</code> / unsigned 16-bit integer (select the equivalent option shown by your FUXA version)</td>
+</tr>
+<tr>
+<td><strong>Address offset (1-65536)</strong></td>
+<td><code>1</code> for the first register in this simulator</td>
+</tr>
+<tr>
+<td><strong>Divisor</strong></td>
+<td><code>1</code> for an unscaled integer</td>
+</tr>
+<tr>
+<td><strong>Description</strong></td>
+<td>Optional, for example <code>Test holding register</code></td>
+</tr>
+</tbody></table></div>
+<p>The connection&#39;s unit/slave ID (<code>1</code>) is configured in the device connection, not in this tag dialog. The register dropdown already selects the holding-register area; do not enter a <code>4xxxxx</code> reference as the address offset. </p>
+<p><strong>Verified address mapping for this lab:</strong> VM 5&#39;s <code>modbus_server.py</code> creates <code>SimData(0, datatype=DataType.REGISTERS, values=[100 + i for i in range(100)])</code>. Thus zero-based datastore address <code>0</code> contains <code>100</code>, address <code>1</code> contains <code>101</code>, and address <code>99</code> contains <code>199</code>. A read from VM 4 with <code>mbpoll -m tcp -a 1 -r 1 -c 2 192.168.10.10</code> returned <code>[1]: 100</code> and <code>[2]: 101</code> with no errors. In the FUXA Tag Property dialog shown in the lab, the first register is <strong>Address offset <code>1</code></strong>; the tag should display <code>100</code>, and offset <code>2</code> should display <code>101</code>. The earlier offset-101 suggestion does not apply to this simulator. If the server datastore is changed later, repeat the read-only verification and update the FUXA offset accordingly. </p>
+<p><code>UINT16</code> is appropriate only if the simulator stores an unsigned 16-bit register. Choose <code>INT16</code> if the server treats that register as signed. For 32-bit integers or floating-point values, confirm the simulator&#39;s multi-register layout and byte/word order before selecting a FUXA type. Keep the tag read-only, save it, and confirm its live value updates without a communication error. </p>
+<p>To make the read visible in the demonstration, open <strong>Screens</strong>, create or open a screen, add a numeric/value display widget, bind its data source to the saved tag, and save. Switch to <strong>Runtime/Play</strong> and confirm the value is visible and changes when the simulator&#39;s sample value changes. Do not bind a write-capable control or change simulator values through FUXA for this read-only exercise. UI labels may vary by FUXA version; the required result is a healthy Modbus connection, a read-only live tag, and a runtime widget bound to that tag. </p>
+<h3 id="73-install-wazuh-agent-and-test-tools">7.3 Install Wazuh Agent and test tools</h3>
+<p>Deploy the Wazuh Agent from the Wazuh Dashboard on VM 1 (<code>https://192.168.35.10</code>). In the agent deployment workflow, select Linux, the endpoint&#39;s architecture, manager address <code>192.168.35.10</code>, group <code>default</code>, and a unique agent name such as <code>OT-Supervisory-WAgent</code>. Use the generated command so the downloaded package version matches the installed manager. The example below is for Ubuntu AMD64 with Wazuh <code>4.14.9</code>; substitute the dashboard&#39;s current package URL and values if they differ. </p>
+<p><strong>Purpose:</strong> Download and install the Wazuh Agent package with its manager, group, and agent-name settings on OT-Supervisory. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">wget https://packages.wazuh.com/4.x/apt/pool/main/w/wazuh-agent/wazuh-agent_4.14.9-1_amd64.deb
+sudo env WAZUH_MANAGER=&quot;192.168.35.10&quot; \
+  WAZUH_AGENT_GROUP=&quot;default&quot; \
+  WAZUH_AGENT_NAME=&quot;OT-Supervisory-WAgent&quot; \
+  dpkg -i ./wazuh-agent_4.14.9-1_amd64.deb</code></pre></div>
+<p>Enable and start the agent service: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now wazuh-agent</code></pre></div>
+<p><strong>Purpose:</strong> Verify the installed package version and running service on OT-Supervisory. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">dpkg-query -W -f=&#39;${Version}\n&#39; wazuh-agent
+sudo systemctl is-active wazuh-agent
+sudo systemctl status wazuh-agent --no-pager</code></pre></div>
+<p>Expected: package version <code>4.14.9-1</code> and service state <code>active</code>. On VM 1, verify that the manager lists the agent as active: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo /var/ossec/bin/agent_control -l</code></pre></div>
+<p>The verified lab output includes: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-text">ID: 001, Name: OT-Supervisory-WAgent, IP: any, Active</code></pre></div>
+<p><code>IP: any</code> is expected when the agent was enrolled without a fixed IP; the important status is <code>Active</code>. The Wazuh Dashboard should show the same agent as active. If it is absent or inactive, inspect the endpoint log: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo tail -n 50 /var/ossec/logs/ossec.log</code></pre></div>
+<p>The endpoint must reach VM 1 on TCP/1514 for ongoing agent communication. TCP/1515 is used for enrollment; after confirming enrollment, remove any temporary OPNsense rule opened specifically for enrollment if it is no longer required. Install <code>auditd</code>, Python venv tools, and protocol clients as needed. </p>
+<p><strong>Purpose:</strong> Create an isolated user-owned Python environment for protocol test clients. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">python3 -m venv ~/ot-tools
+~/ot-tools/bin/python -m pip install --upgrade pip
+~/ot-tools/bin/python -m pip install pymodbus scapy</code></pre></div>
+<p>Only run tests against the isolated lab targets, never production devices. </p>
+<p><strong>Start the Supervisory VM services with the initializer</strong> </p>
+<p>The companion <code>virtual-Box/OT ICS IDPS/OT-Supervisory/initialize-supervisory.sh</code> starts and enables Docker, the existing <code>fuxa</code> container, the Wazuh Agent, and SSH for SCP access. Copy the script to the Supervisory VM using the configured VirtualBox shared folder or another approved transfer method, then run: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">chmod +x ~/initialize-supervisory.sh
+sudo ~/initialize-supervisory.sh</code></pre></div>
+<p>Run it after the Docker Engine, FUXA container named <code>fuxa</code>, and Wazuh Agent are installed/configured. The script reports an error if a required service or the FUXA container is missing; it does not create a replacement container or install packages. It enables the system services for boot and starts the FUXA container. The DNP3 <code>example-master</code> is an interactive test client, not a background service; start it separately for a DNP3 read when needed. Check service logs with <code>sudo journalctl -u &lt;service-name&gt; -n 50 --no-pager</code> and FUXA container output with <code>sudo docker logs fuxa</code>. </p>
+<p>The companion <a href="./init2" target="_blank" rel="noopener noreferrer"><code>init2</code></a> script runs the interactive DNP3 master client on this VM. Copy it to <code>~/init2</code> after building the master in <code>~/src/dnp3</code>, then run it as <code>ot-super</code>: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">chmod +x ~/init2
+~/init2</code></pre></div>
+<p>Do not run Cargo with <code>sudo</code>: root may select an older Cargo that cannot read the version 4 lockfile. The script uses the built executable directly, verifies that the Field-Sim outstation is reachable first, and attempts a locked offline build only if the executable is missing. If the reachability check fails, start the outstation on Field-Sim with <code>~/init</code> as <code>ot-sim</code>. </p>
+<h2 id="8-vm-5-ot-field-sim">8. VM 5 — OT-Field-Sim</h2>
+<p><strong>Role:</strong> Debian 13 Field network host. One guest hosts three distinct service IPs. Use <code>ot-sim</code> for administration. </p>
+<h3 id="81-confirm-network-and-persist-return-routing">8.1 Confirm network and persist return routing</h3>
+<p>VirtualBox Adapter 1 is NAT (<code>enp0s3</code>, <code>10.0.2.15/24</code>); Adapter 2 is <code>vSwitch_L1_Field</code> (<code>enp0s8</code>, <code>192.168.10.10/24</code>). Aliases are <code>.11/32</code> and <code>.12/32</code>. The Debian guest uses ifupdown. </p>
+<p><strong>Purpose:</strong> Verify addresses and routes before starting simulators or changing network configuration. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -br address
+ip route
+ip route get 192.168.20.20</code></pre></div>
+<p>The route to <code>192.168.20.20</code> must use <code>192.168.10.1 dev enp0s8</code>; otherwise the SSH reply may go out NAT. The working temporary route is: </p>
+<p><strong>Purpose:</strong> Route replies to the single Supervisory client back through OPNsense without changing NAT&#39;s default route. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo ip route replace 192.168.20.20/32 via 192.168.10.1 dev enp0s8
+ip route get 192.168.20.20</code></pre></div>
+<p>Persist the host route in <code>/etc/network/interfaces</code> inside the existing <code>iface enp0s8 inet dhcp</code> stanza: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-text">allow-hotplug enp0s8
+iface enp0s8 inet dhcp
+    post-up ip address add 192.168.10.11/32 dev enp0s8
+    post-up ip address add 192.168.10.12/32 dev enp0s8
+    pre-down ip address del 192.168.10.11/32 dev enp0s8
+    pre-down ip address del 192.168.10.12/32 dev enp0s8
+post-up ip route replace 192.168.20.20/32 via 192.168.10.1 dev enp0s8
+pre-down ip route del 192.168.20.20/32 via 192.168.10.1 dev enp0s8</code></pre></div>
+<p>Keep the existing <code>enp0s3</code> NAT DHCP stanza as-is. Do not duplicate an existing <code>enp0s8</code> stanza. Do not bounce <code>enp0s8</code> over SSH. Verify <code>ip route get 192.168.20.20</code> after a planned reboot. </p>
+<h3 id="82-install-common-tools">8.2 Install common tools</h3>
+<p><strong>Purpose:</strong> Install compilers and runtime tools for the three simulator packages; keep Python packages in a venv. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo apt update
+sudo apt install -y build-essential cmake git curl ca-certificates \
+  python3-venv python3-pip rustc cargo tmux
+python3 -m venv ~/ot-tools
+~/ot-tools/bin/python -m pip install --upgrade pip
+~/ot-tools/bin/python -m pip install pymodbus cpppo
+~/ot-tools/bin/python -m pip freeze &gt; ~/ot-tools/requirements.lock.txt
+rustc --version
+cargo --version</code></pre></div>
+<p>The current Step Function I/O DNP3 example requires Rust 1.85 or later. If Debian&#39;s <code>rustc</code> is older, stop and select an approved toolchain. If <code>rustc</code> or <code>tmux</code> says <code>command not found</code>, install the matching Debian package first and verify the version. </p>
+<h3 id="83-modbus-tcp-pymodbus-at-1921681010502">8.3 Modbus TCP — Pymodbus at <code>192.168.10.10:502</code></h3>
+<p>Create <code>~/ot-tools/modbus_server.py</code> with a <code>SimDevice</code> holding-register datastore and <code>StartAsyncTcpServer(context=device, address=(&quot;192.168.10.10&quot;, 502))</code>, following the current <a href="https://pymodbus.readthedocs.io/en/latest/source/server.html" target="_blank" rel="noopener noreferrer">Pymodbus server documentation</a>. Use unit ID 1 and predictable test data. In the verified example, zero-based datastore addresses <code>0</code>–<code>99</code> contain values <code>100</code>–<code>199</code>, respectively. TCP/502 is privileged; run the service as <code>ot-sim</code> and grant only <code>CAP_NET_BIND_SERVICE</code> in its systemd unit. Do not run the entire server as root. </p>
+<p><strong>Purpose:</strong> Confirm the Modbus listener is bound to the specific field address, not all VM interfaces. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo ss -lntp | grep &#39;192.168.10.10:502&#39;
+sudo systemctl status --no-pager ot-modbus</code></pre></div>
+<p>If <code>ot-modbus</code> is inactive, start it with <code>sudo systemctl start ot-modbus</code>, then inspect failures with <code>sudo journalctl -u ot-modbus -n 50 --no-pager</code>. From VM 4, verify holding registers with: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mbpoll -m tcp -a 1 -r 1 -c 10 192.168.10.10</code></pre></div>
+<p>For this simulator, <code>mbpoll</code> reference <code>1</code> addresses datastore offset <code>0</code>; the expected first ten values are <code>100</code>–<code>109</code>. <code>Illegal data address</code> means the request is outside the configured datastore range, not that TCP itself failed. For example, <code>-r 100 -c 10</code> requests beyond the configured <code>0</code>–<code>99</code> offsets. A successful <code>nc</code> connection checks TCP only, not Modbus protocol behavior. </p>
+<h3 id="84-dnp3-step-function-io-example-at-192168101120000">8.4 DNP3 — Step Function I/O example at <code>192.168.10.11:20000</code></h3>
+<p>The archived OpenDNP3 repository is end-of-life. The active <a href="https://github.com/stepfunc/dnp3" target="_blank" rel="noopener noreferrer">Step Function I/O DNP3 repository</a> includes master/outstation examples. Its license is <strong>non-commercial/non-production</strong>; use only when your lab use is permitted by that license. Commercial use requires a commercial license. The example is for testing, not a production outstation. </p>
+<p><strong>Purpose:</strong> Clone and compile the upstream master and outstation examples once, while network access is available. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mkdir -p ~/src
+git clone --depth 1 https://github.com/stepfunc/dnp3.git ~/src/dnp3
+cd ~/src/dnp3
+cargo build --release --locked -p example-outstation</code></pre></div>
+<p>The companion <a href="./init" target="_blank" rel="noopener noreferrer"><code>init</code></a> script starts the outstation in a persistent tmux session, avoids duplicate starts, and uses the compiled binary without contacting crates.io. Save it as <code>~/init</code> on Field-Sim. Run it as <code>ot-sim</code> (no <code>sudo</code> is needed); if invoked with <code>sudo</code>, it drops back to the calling user. </p>
+<p><strong>Purpose:</strong> Start the example outstation on the configured service address and port. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">chmod +x ~/init
+~/init</code></pre></div>
+<p>The script enables the outstation and verifies the listener. Attach with <code>tmux attach -t dnp3-outstation</code>; use <code>bi</code>, <code>co</code>, or <code>ai</code> at its prompt to change sample points. Detach with Ctrl-B then D. Run <code>~/init</code> again after a reboot. If the first run finds a listener outside <code>ot-sim</code>&#39;s tmux session, stop the old root-owned session once with <code>sudo tmux kill-session -t dnp3-outstation</code>, then retry. If the compiled binary is missing, the script attempts an offline build and prints a specific error if dependencies are not cached; restore DNS/network access and build once with the command above. </p>
+<p><strong>Purpose:</strong> Check that the DNP3 example is listening on the field alias. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ss -lnt | grep &#39;192.168.10.11:20000&#39;</code></pre></div>
+<p>The example master runs on OT-Supervisory, not on Field-Sim. Build it on OT-Supervisory with a current stable Rust toolchain while crates.io is reachable, then start it with the companion <code>init2</code> script described in section 7: </p>
+<p><strong>Purpose:</strong> Build the DNP3 master binary on OT-Supervisory for protocol-level validation. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">cd ~/src/dnp3
+cargo build --release --locked -p example-master</code></pre></div>
+<p>At the master prompt, <code>rmo</code> requests binary and analog output statuses. Use only benign reads until the expected control behavior is defined. </p>
+<h3 id="85-ethernetipcip-cpppo-at-192168101244818">8.5 EtherNet/IP/CIP — cpppo at <code>192.168.10.12:44818</code></h3>
+<p>cpppo provides a subset EtherNet/IP/CIP controller simulator. Configure sample tags and bind to the service alias; do not enable the optional HTTP web API. </p>
+<p><strong>Purpose:</strong> Start cpppo with sample CIP tags, bound only to the EtherNet/IP service address. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">~/ot-tools/bin/python -m cpppo.server.enip \
+  --address 192.168.10.12:44818 --print \
+  SCADA=INT[1000] TEXT=SSTRING[100] FLOAT=REAL</code></pre></div>
+<p>For persistence, run the command from a systemd unit running as <code>ot-sim</code>; use absolute paths for the venv Python and set <code>NoNewPrivileges=true</code>. Verify the exact bind: </p>
+<p><strong>Purpose:</strong> Confirm the CIP server is listening on its configured address and port. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo ss -lntp | grep &#39;192.168.10.12:44818&#39;
+sudo systemctl status --no-pager ot-cip</code></pre></div>
+<p>Use the cpppo client for a protocol-level tag read: </p>
+<p><strong>Purpose:</strong> Read the initial values of the sample SCADA tags from the local CIP simulator. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">~/ot-tools/bin/python -m cpppo.server.enip.client \
+  --address 192.168.10.12 --print &#39;SCADA[0-3]&#39;</code></pre></div>
+<h3 id="86-field-sim-service-troubleshooting-commands">8.6 Field-Sim service troubleshooting commands</h3>
+<p><strong>Purpose:</strong> Show the most recent failure/startup messages for a simulator service. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo journalctl -u ot-modbus -n 50 --no-pager
+sudo journalctl -u ot-cip -n 50 --no-pager</code></pre></div>
+<p>For the interactive DNP3 tmux process, reattach to its session and inspect the console output. Never infer a running simulator from a successful SSH connection. </p>
+<h2 id="9-start-and-practice-the-lab">9. Start and practice the lab</h2>
+<h3 id="91-safe-startup-order">9.1 Safe startup order</h3>
+<ol>
+<li>Start <strong>VM 3 OT-Gateway</strong>; confirm zone interfaces, DHCP, and rules.</li>
+<li>Start <strong>VM 1 OT-DMZ-SOC</strong>; verify Wazuh Dashboard and Manager.</li>
+<li>Start <strong>VM 2 OT-Sensor-Node</strong>; verify Wazuh Agent, Zeek, Suricata, and packet visibility.</li>
+<li>Start <strong>VM 5 OT-Field-Sim</strong>; verify addresses/return route and start the three simulators.</li>
+<li>Start <strong>VM 4 OT-Supervisory</strong>; use FUXA and protocol clients to perform controlled benign reads.</li>
+</ol>
+<p>Do not start a test if the service is not listening or the sensor cannot see the test flow. </p>
+<h3 id="92-essential-ready-checks-by-vm">9.2 Essential ready checks by VM</h3>
+<p>Run each command on the indicated VM: </p>
+<p><strong>VM 1 — Purpose:</strong> Confirm the Wazuh services are running. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl --no-pager --type=service --state=running | grep -i wazuh</code></pre></div>
+<p><strong>VM 2 — Purpose:</strong> Confirm Zeek/Suricata and Wazuh Agent are active before generating lab traffic. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl --no-pager --type=service --state=running | grep -E &#39;zeek|suricata|wazuh&#39;</code></pre></div>
+<p><strong>VM 3 — Purpose:</strong> Use the OPNsense UI or console to confirm expected interface addresses and rule states. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-text">Expected: 192.168.35.1/24, 192.168.30.1/24, 192.168.20.1/24, 192.168.10.1/24</code></pre></div>
+<p><strong>VM 4 — Purpose:</strong> Confirm the management address, engineering alias, and gateway route before testing targets. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -br -4 address
+ip route show default</code></pre></div>
+<p><strong>VM 5 — Purpose:</strong> Confirm every service is listening only on its intended address. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo ss -lntp | grep -E &#39;192\\.168\\.10\\.(10:502|11:20000|12:44818)&#39;
+ip route get 192.168.20.20</code></pre></div>
+<h3 id="93-benign-protocol-practice-sequence">9.3 Benign protocol practice sequence</h3>
+<ol>
+<li>From VM 4, read a small range of Modbus holding registers from unit ID 1. Confirm FUXA shows a healthy connection and values.</li>
+<li>From VM 4 or a test master, perform a DNP3 class read. Change only a sample point in the simulator and confirm the next poll records the change.</li>
+<li>Read the cpppo <code>SCADA</code> CIP tag array. Do not test writes until you have snapshots and a documented expected value.</li>
+<li>On VM 2, capture the flow and verify Zeek/Suricata records. Confirm Wazuh ingests the sensor logs.</li>
+<li>Record source, destination, protocol/function, timestamps, alert/log locations, and cleanup.</li>
+</ol>
+<p><strong>Purpose:</strong> Check TCP reachability from VM 4; this is a transport check and does not replace a protocol read. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">nc -vz -w 3 192.168.10.10 502
+nc -vz -w 3 192.168.10.11 20000
+nc -vz -w 3 192.168.10.12 44818</code></pre></div>
+<h3 id="94-lab-practice-generate-capture-and-analyze-protocol-traffic">9.4 Lab Practice — Generate, Capture, and Analyze Protocol Traffic</h3>
+<p>Use this workflow only in the isolated lab and only against the VM 5 Field-Sim targets. It generates ordinary read/poll traffic; it does not require writes, disruptive tests, or traffic against production devices. Start VMs in the order in section 9.1. The source/destination addresses and TCP ports are: </p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Protocol</th>
+<th>Client</th>
+<th>Field-Sim target</th>
+<th>TCP port</th>
+</tr></thead><tbody>
+<tr>
+<td>Modbus TCP</td>
+<td>VM 4 <code>192.168.20.20</code></td>
+<td>VM 5 <code>192.168.10.10</code></td>
+<td><code>502</code></td>
+</tr>
+<tr>
+<td>DNP3/TCP</td>
+<td>VM 4 <code>192.168.20.20</code></td>
+<td>VM 5 <code>192.168.10.11</code></td>
+<td><code>20000</code></td>
+</tr>
+<tr>
+<td>EtherNet/IP/CIP</td>
+<td>VM 4 <code>192.168.20.20</code></td>
+<td>VM 5 <code>192.168.10.12</code></td>
+<td><code>44818</code></td>
+</tr>
+</tbody></table></div>
+<p>These are routed connections through the OPNsense gateway (<code>192.168.20.1</code> and <code>192.168.10.1</code>). A TCP handshake or an open FUXA connection alone does not prove a successful protocol read. </p>
+<p><strong>1. Confirm the Field-Sim listeners</strong> </p>
+<p>On VM 5, start the simulator services described in sections 8.3–8.5 and confirm their listeners: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo ss -lntp | grep -E &#39;192\.168\.10\.(10:502|11:20000|12:44818)&#39;
+ip route get 192.168.20.20</code></pre></div>
+<p>The route back to VM 4 must use <code>192.168.10.1</code> on the Field interface. Do not continue if a required listener is absent or bound to the wrong address. </p>
+<p><strong>2. Configure FUXA and generate Modbus traffic</strong> </p>
+<p>On VM 4, open <code>http://192.168.20.20:1881/editor</code>. Follow section 7.2: use the existing healthy <code>OpenPLC-FieldSim</code> Modbus TCP connection if present, or create one for <code>192.168.10.10:502</code>, unit ID 1, with a 1000 ms poll interval. For the verified simulator datastore, create a read-only <code>UINT16</code> holding-register tag with FUXA address offset <code>1</code> and divisor <code>1</code>; it should show <code>100</code>. Offset <code>2</code> should show <code>101</code>. If the simulator code or datastore changes, repeat the independent <code>mbpoll</code> check and adjust the tag to match. Save a screen with a value widget bound to the tag and confirm the value in Runtime/Play. </p>
+<p>FUXA&#39;s configuration in this lab is for Modbus TCP. Do not assume it generates DNP3 or EtherNet/IP/CIP traffic. Use the protocol clients below for those protocols unless the installed FUXA release has a separately configured, tested driver for them. </p>
+<p>For an independent Modbus read from VM 4, <code>mbpoll</code> can be used in addition to the FUXA read. Install it if it is not already present. Adjust the starting register to match the actual simulator map: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo apt update
+sudo apt install -y mbpoll
+mbpoll -m tcp -a 1 -r 1 -c 10 192.168.10.10</code></pre></div>
+<p>The expected values are <code>100</code>–<code>109</code>; <code>-r</code> is the Modbus reference (1-based here), while the server&#39;s datastore offsets are zero-based. Do not use <code>-r 100</code> for this 100-register map. </p>
+<p><strong>3. Generate DNP3 and CIP traffic from VM 4</strong> </p>
+<p>These are interactive, read-only client tests from <strong>VM 4 — OT-Supervisory</strong> to the simulator services on <strong>VM 5 — OT-Field-Sim</strong>. They do not start the outstation/server. First confirm VM 5 is running its DNP3 and CIP simulators, its listeners are bound to <code>192.168.10.11:20000</code> and <code>192.168.10.12:44818</code>, and its route back to <code>192.168.20.20</code> uses <code>192.168.10.1</code> on the Field interface. </p>
+<p><strong>Run on VM 5 — OT-Field-Sim:</strong> check the DNP3 and CIP listeners and return route: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl status ot-dnp3 ot-cip --no-pager
+sudo ss -lntp | grep -E &#39;192\.168\.10\.(11:20000|12:44818)&#39;
+ip route get 192.168.20.20</code></pre></div>
+<p>The DNP3 outstation may instead be running in tmux; in that case inspect it with <code>tmux attach -t dnp3-outstation</code>. The route to VM 4 should go via <code>192.168.10.1</code> on the Field interface. </p>
+<p><strong>Run on VM 4 — OT-Supervisory:</strong> test TCP reachability. These checks do not perform protocol reads: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">nc -vz -w 3 192.168.10.11 20000
+nc -vz -w 3 192.168.10.12 44818</code></pre></div>
+<p><strong>DNP3 master client</strong> </p>
+<p>The lab uses the Step Function I/O DNP3 example. Its license is non-commercial/non-production; confirm that it permits your lab use. Install Git, curl, certificates, and build tools on VM 4 if needed. The repository includes a Rust toolchain file; use rustup so the repository-selected toolchain and version-4 Cargo lockfile are supported. Do not edit or delete <code>Cargo.lock</code> to work around an old Cargo version. </p>
+<p><strong>Run on VM 4 — OT-Supervisory:</strong> install prerequisites and rustup for the <code>ot-super</code> login (do not run rustup as root): </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo apt update
+sudo apt install -y build-essential pkg-config libssl-dev git curl ca-certificates
+curl --proto &#39;=https&#39; --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+. &quot;$HOME/.cargo/env&quot;</code></pre></div>
+<p>The rustup installer may warn that Ubuntu&#39;s <code>/usr/bin</code> Rust already exists. The <code>-y</code> option allows rustup to install alongside it. Open a new terminal or source the environment in the current terminal as shown above. The repository pins a toolchain; when commands are run inside the repository, rustup selects that version. Verify the selected versions: </p>
+<p><strong>Run on VM 4 — OT-Supervisory:</strong> clone the DNP3 project if needed and check the toolchain. These commands must run in the <code>ot-super</code> account: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mkdir -p ~/src
+if [ ! -f ~/src/dnp3/Cargo.toml ]; then
+  git clone --depth 1 https://github.com/stepfunc/dnp3.git ~/src/dnp3
+fi
+cd ~/src/dnp3
+rustc --version
+cargo --version</code></pre></div>
+<p>Running <code>rustc --version</code> inside the repository makes rustup select (and, if needed, install) the toolchain named in <code>rust-toolchain.toml</code>. If automatic installation is disabled, read the channel in that file and install that exact channel with <code>rustup toolchain install &lt;channel&gt;</code>. Verify the selected versions again. The example requires Rust 1.85 or later; the version pinned by the checked-out repository may be newer. Build the client from the directory containing <code>Cargo.toml</code>: </p>
+<p><strong>Run on VM 4 — OT-Supervisory, from <code>~/src/dnp3</code>:</strong> </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">cd ~/src/dnp3
+cargo build --release --locked -p example-master</code></pre></div>
+<p>Copy the companion <code>init2</code> script to <code>~/init2</code>, then launch the interactive DNP3 master client from any directory: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">chmod +x ~/init2
+~/init2</code></pre></div>
+<p>This launches an interactive master client: <code>--master-address 1</code> is the master&#39;s DNP3 address, <code>tcp-client</code> selects TCP, <code>--endpoint</code> is the VM 5 outstation IP and port, and <code>--outstation-address 1024</code> is its DNP3 address. At the client prompt, enter <code>rmo</code> for the example&#39;s read of analog-output-status points. <code>rmo: success</code> and returned points confirm the DNP3 session and read completed; this does not mean that those points are analog inputs or that their values are application measurements. In the verified lab run, AOS values were <code>0</code> with flags <code>0x02</code> and no timestamp. The <code>0x02</code> flag indicates RESTART; ONLINE (<code>0x01</code>) was not set. Treat these as simulator/default restart-state values, not proof of a live process measurement. For analog input points, use the outstation&#39;s supported prompt commands (check its <code>help</code>) to configure an AI point, then use a client read that requests that point. Keep tests read-only unless a separately approved control exercise requires otherwise. </p>
+<p><strong>DNP3 troubleshooting</strong> </p>
+<ul>
+<li><code>could not find Cargo.toml</code>: Cargo was run from the home directory or another folder. Run <code>cd ~/src/dnp3</code>, check <code>test -f Cargo.toml</code>, and retry.</li>
+<li><code>lock file version 4 requires -Znext-lockfile-bump</code>: the active Cargo is too old. Source <code>~/.cargo/env</code>, check <code>which cargo</code> and <code>cargo --version</code> from the repository, and use the repository-selected rustup toolchain. Do not use the unstable <code>-Z</code> workaround or modify the lockfile.</li>
+<li>Master cannot connect: on VM 5 check <code>sudo ss -lntp | grep &#39;192.168.10.11:20000&#39;</code> and <code>sudo journalctl -u ot-dnp3 -n 50 --no-pager</code> if using that unit; if running the example in tmux, inspect it with <code>tmux attach -t dnp3-outstation</code>. On VM 4, verify <code>ip route get 192.168.10.11</code> and <code>nc -vz -w 3 192.168.10.11 20000</code>. Confirm OPNsense permits only the intended test flow.</li>
+<li><code>rmo: success</code> but no expected measurement: the command reads AOS points. Check which points the outstation actually configures and their flags/classes; configure a supported AI point for an analog-input exercise.</li>
+</ul>
+<p><strong>EtherNet/IP/CIP client</strong> </p>
+<p>The CIP server runs on VM 5. The client and its Python package belong on VM 4; do not install/run the client on VM 5 when testing the VM 4-to-VM 5 path. </p>
+<p><strong>Run on VM 5 — OT-Field-Sim:</strong> the configured <code>ot-cip.service</code> should run the server with <code>SCADA=INT[1000]</code>. Confirm the service and listening address: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl status ot-cip --no-pager
+sudo ss -lntp | grep &#39;192.168.10.12:44818&#39;</code></pre></div>
+<p><strong>Run on VM 4 — OT-Supervisory:</strong> create the isolated Python environment if needed and install cpppo into that environment. Do not use <code>sudo pip</code> or install into system Python: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">python3 -m venv ~/ot-tools
+~/ot-tools/bin/python -m pip install --upgrade pip
+~/ot-tools/bin/python -m pip install cpppo</code></pre></div>
+<p>If pip reports that it cannot resolve <code>pypi.org</code>, run these checks on <strong>VM 4</strong> and resolve its DNS/package-download connectivity before retrying: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">getent hosts pypi.org
+ip route</code></pre></div>
+<p><strong>Run on VM 4 — OT-Supervisory:</strong> once cpppo is installed, read the sample <code>SCADA</code> tag from the VM 5 server: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">~/ot-tools/bin/python -m cpppo.server.enip.client \
+  --address 192.168.10.12 --print &#39;SCADA[0-3]&#39;</code></pre></div>
+<p>The verified output was <code>SCADA[0][0-3] ... [0, 0, 0, 0]: &#39;OK&#39;</code>, confirming the VM 4 client reached VM 5 and read four values. The zero values are the simulator&#39;s current/default values. If the command reports <code>No module named cpppo</code>, install the package in VM 4&#39;s <code>~/ot-tools</code> as above. If you accidentally ran the client on VM 5, that only tested a local request; run it on VM 4 to validate the intended supervisory-to-field path. </p>
+<p><strong>CIP troubleshooting</strong> </p>
+<ul>
+<li><code>No module named cpppo</code>: install on <strong>VM 4</strong> using <code>~/ot-tools/bin/python -m pip install cpppo</code>, then invoke the client with that same interpreter.</li>
+<li>pip cannot resolve <code>pypi.org</code>: on <strong>VM 4</strong>, check <code>getent hosts pypi.org</code> and <code>ip route</code>; fix DNS/approved package-download connectivity before retrying.</li>
+<li>Connection refused or timeout: on <strong>VM 5</strong> check <code>sudo ss -lntp | grep &#39;192.168.10.12:44818&#39;</code>, <code>sudo systemctl status ot-cip --no-pager</code>, and <code>sudo journalctl -u ot-cip -n 50 --no-pager</code>. On <strong>VM 4</strong> check <code>ip route get 192.168.10.12</code> and <code>nc -vz -w 3 192.168.10.12 44818</code>.</li>
+<li>TCP connects but the tag read fails: confirm the server exposes the requested <code>SCADA</code> tag and that the client tag syntax matches the running cpppo example. A successful <code>nc</code> test alone does not validate CIP.</li>
+</ul>
+<p><strong>4. Capture the client traffic on VM 4</strong> </p>
+<p><strong>Run on VM 4 — OT-Supervisory:</strong> identify the interface and route to the Field-Sim: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -br -4 address
+ip route get 192.168.10.12</code></pre></div>
+<p>Use the interface named after <code>dev</code> in <code>ip route get</code> (in the verified VM 4 setup this is <code>enp0s8</code>). Start the capture in one VM 4 terminal, then run the cpppo client in a second VM 4 terminal. Stop the capture with Ctrl+C after the read: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mkdir -p ~/pcaps
+sudo tcpdump -ni enp0s8 -s 0 -w &quot;$HOME/pcaps/supervisory-cip.pcap&quot; \
+  &#39;host 192.168.10.12 and tcp port 44818&#39;</code></pre></div>
+<p>If the route command shows a different interface, replace <code>enp0s8</code> with the actual interface. This capture confirms packets on VM 4; it does not prove VM 2 receives a mirrored copy. </p>
+<p><strong>5. Capture both TAP paths on VM 2</strong> </p>
+<p>The architecture diagram maps VM 2 Adapter 2 (<code>enp0s9</code>) to <code>vSwitch_L2_Supervisory</code> and Adapter 3 (<code>enp0s10</code>) to <code>vSwitch_L1_Field</code>; these are the passive L2 and L1 capture paths. Verify the adapter/MAC mapping against the actual VirtualBox VM configuration before relying on these interface names. <code>enp0s8</code> is the sensor management interface, not either TAP capture interface. </p>
+<p><strong>Run on VM 2 — OT-Sensor-Node:</strong> create a directory and run one capture per interface in separate terminals while running the client on VM 4. Confirm the NIC/MAC mapping first; in the documented mapping, <code>enp0s9</code> is L2 Supervisory and <code>enp0s10</code> is L1 Field. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mkdir -p ~/pcaps
+sudo tcpdump -ni enp0s9 -s 0 -w &quot;$HOME/pcaps/tap-l2-supervisory.pcap&quot; \
+  &#39;host 192.168.20.20 and (host 192.168.10.10 or host 192.168.10.11 or host 192.168.10.12) and (tcp port 502 or tcp port 20000 or tcp port 44818)&#39;</code></pre></div>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo tcpdump -ni enp0s10 -s 0 -w &quot;$HOME/pcaps/tap-l1-field.pcap&quot; \
+  &#39;host 192.168.20.20 and (host 192.168.10.10 or host 192.168.10.11 or host 192.168.10.12) and (tcp port 502 or tcp port 20000 or tcp port 44818)&#39;</code></pre></div>
+<p>Stop each capture with Ctrl+C after the reads. A non-empty PCAP on VM 4 but no matching packets on VM 2 means the capture path is not receiving the traffic; it is not evidence that the protocol client failed. VirtualBox Internal Networks and promiscuous mode alone do not guarantee port mirroring. To observe routed unicast on both sides, the L1 and L2 TAP/mirror outputs must actually be connected to the sensor capture NICs, or a supported virtual-switch/gateway mirror must be configured. Do not bridge the OT networks or change firewall policy just to make a capture appear. </p>
+<p><strong>6. Analyze the PCAPs with tshark and Scapy</strong> </p>
+<p>Run analysis on the VM where the capture file is saved. The following first commands analyze the VM 4 capture at <code>~/pcaps/supervisory-cip.pcap</code>. </p>
+<p><strong>Run on VM 4 — OT-Supervisory:</strong> install tshark if needed and inspect CIP packets: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo apt install -y tshark
+tshark -r &quot;$HOME/pcaps/supervisory-cip.pcap&quot; -Y &#39;tcp.port == 44818&#39; -V</code></pre></div>
+<p>Wireshark/tshark dissectors decode application details only when supported by the installed version and when the packets are recognized on the selected ports. Check TCP endpoints, request/response direction, retransmissions, and timing even when a protocol dissector is unavailable. Do not interpret encrypted or unsupported payloads as decoded protocol operations. </p>
+<p><strong>Run on VM 4 — OT-Supervisory:</strong> summarize the saved CIP packet endpoints with Scapy. The <code>~/ot-tools</code> environment from section 7.3 includes Scapy; if it is missing, install Scapy there with <code>~/ot-tools/bin/python -m pip install scapy</code>. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">PCAP=&quot;$HOME/pcaps/supervisory-cip.pcap&quot; ~/ot-tools/bin/python - &lt;&lt;&#39;PY&#39;
+import os
+from scapy.all import IP, TCP, rdpcap
+
+ports = {44818}
+packets = rdpcap(os.environ[&quot;PCAP&quot;])
+print(f&quot;Packets read: {len(packets)}&quot;)
+for packet in packets:
+    if IP in packet and TCP in packet:
+        tcp = packet[TCP]
+        if tcp.sport in ports or tcp.dport in ports:
+            print(
+                f&quot;{packet.time} {packet[IP].src}:{tcp.sport} -&gt; &quot;
+                f&quot;{packet[IP].dst}:{tcp.dport} flags={tcp.flags} bytes={len(packet)}&quot;
+            )
+PY</code></pre></div>
+<p>This is a packet/flow summary, not a complete Modbus, DNP3, or CIP semantic decoder. Use the relevant protocol client output and supported Wireshark dissector for application-level interpretation. </p>
+<p><strong>7. Use Zeek and Suricata on VM 2</strong> </p>
+<p><strong>Run on VM 2 — OT-Sensor-Node:</strong> while generating a read from VM 4, follow Zeek connection logs for both capture interfaces: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo tail -F /var/log/zeek/enp0s9/conn.log /var/log/zeek/enp0s10/conn.log</code></pre></div>
+<p>Zeek connection records are useful for confirming observed endpoints, ports, and connection state. Protocol-specific logs appear only when that analyzer is available, enabled, and the traffic reaches that interface. </p>
+<p><strong>Run on VM 2 — OT-Sensor-Node:</strong> analyze the saved L1 capture offline from a separate output directory: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mkdir -p ~/pcaps/zeek-l1
+cd ~/pcaps/zeek-l1
+/opt/zeek/bin/zeek -r &quot;$HOME/pcaps/tap-l1-field.pcap&quot; local
+ls -l</code></pre></div>
+<p>Repeat with <code>tap-l2-supervisory.pcap</code> and a different output directory on VM 2. Review <code>conn.log</code> first; do not assume a <code>modbus.log</code> or <code>dnp3.log</code> exists unless the corresponding Zeek analyzer is installed and enabled. </p>
+<p><strong>Run on VM 2 — OT-Sensor-Node:</strong> replay the saved L1 capture through Suricata into a separate output directory. This does not replace or restart the live Suricata service. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mkdir -p ~/pcaps/suricata-l1
+sudo suricata -r &quot;$HOME/pcaps/tap-l1-field.pcap&quot; \
+  -c /etc/suricata/suricata.yaml -l &quot;$HOME/pcaps/suricata-l1&quot;
+sudo jq -c &#39;select(.event_type == &quot;flow&quot; or .event_type == &quot;alert&quot;)&#39; \
+  &quot;$HOME/pcaps/suricata-l1/eve.json&quot; | tail -n 50</code></pre></div>
+<p>Repeat with <code>tap-l2-supervisory.pcap</code> and a separate output directory on VM 2. No alert is expected unless an enabled rule matches the replayed traffic. </p>
+<p><strong>Run on VM 2 — OT-Sensor-Node:</strong> inspect live Suricata EVE records while the client is running on VM 4: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo jq -c &#39;select(.event_type == &quot;flow&quot; and (.dest_port == 502 or .dest_port == 20000 or .dest_port == 44818)) | {timestamp,src_ip,src_port,dest_ip,dest_port,proto,app_proto}&#39; \
+  /var/log/suricata/eve.json | tail -n 50
+sudo jq -c &#39;select(.event_type == &quot;alert&quot; and (.dest_port == 502 or .dest_port == 20000 or .dest_port == 44818))&#39; \
+  /var/log/suricata/eve.json | tail -n 50</code></pre></div>
+<p>These queries require the Suricata EVE <code>flow</code> and <code>alert</code> event types to be enabled and <code>jq</code> installed. No matching alert does not mean no packets were captured: verify the TAP PCAP, EVE flow records, enabled rules, and Suricata&#39;s application-protocol support separately. Keep the saved PCAP and client output together with timestamps when documenting a test. </p>
+<h3 id="95-detection-pipeline">9.5 Detection pipeline</h3>
+<p>VM 2 captures authorized Level 2-to-Level 1 traffic using Zeek and Suricata; a correlator normalizes events to JSON; its Wazuh Agent sends logs to the Manager on VM 1; analysts review alerts in Wazuh Dashboard. Map detections to MITRE ATT&amp;CK for ICS only after verifying the underlying event and rule behavior. Do not treat a configured diagram or an installed parser as evidence of actual packet visibility. </p>
+<h3 id="96-end-to-end-benign-suricata-alert-in-wazuh">9.6 End-to-end benign Suricata alert in Wazuh</h3>
+<p>This exercise generates one clearly labeled <strong>lab test alert</strong> when FUXA makes an ordinary, read-only Modbus TCP connection. It is a visibility/integration test, not a malicious-traffic signature or evidence of an attack. Keep the lab isolated, take snapshots before changing rules, and use only the simulator. The Suricata rule matches a TCP session to the simulator&#39;s Modbus port; it does not inspect or validate the Modbus function or payload. </p>
+<p>The event path is: <strong>VM 4 FUXA read → VM 3 routes the permitted flow → VM 2 Suricata captures it and writes EVE JSON → the VM 2 Wazuh Agent forwards EVE → VM 1 Manager applies a local rule → VM 1 Indexer and Dashboard show the alert.</strong> VM 5 is the simulated Modbus target. No Wazuh Agent is required on VM 5 for this network-detection exercise. </p>
+<p><strong>Prepare and verify the lab</strong> </p>
+<ol>
+<li>Start VMs in the order in section 9.1. On VM 1, verify the Dashboard, Manager, and Indexer services are healthy. On VM 2, verify Suricata, the Wazuh Agent, and the intended capture NICs. On VM 3, verify the four zone interfaces and that firewall policy permits only the lab client <code>192.168.20.20</code> to reach the Modbus simulator <code>192.168.10.10</code> on TCP/502. Do not add an any-to-any rule.</li>
+<li>On VM 5, start the Modbus simulator as described in section 8.3. Verify it listens on <code>192.168.10.10:502</code> and the return route to VM 4 uses <code>192.168.10.1</code> on the Field interface.</li>
+<li>On VM 4, open the FUXA editor at <code>http://192.168.20.20:1881/editor</code> and follow the UI workflow in section 7.2. Use the existing healthy <code>OpenPLC-FieldSim</code> connection if present; do not create a duplicate. Confirm a <strong>read-only</strong> tag using the simulator&#39;s actual register map is updating, then show it on a saved screen in <strong>Runtime/Play</strong>. Do not enable writes.</li>
+</ol>
+<p><strong>Configure Suricata and forward its EVE alerts</strong> </p>
+<p>On VM 2, first confirm the capture interface by MAC mapping and verify packet visibility during a FUXA read. Replace <code>&lt;field-capture-interface&gt;</code> with the VM&#39;s actual interface for <code>vSwitch_L1_Field</code>; do not assume the example NIC name: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -br link
+sudo tcpdump -ni &lt;field-capture-interface&gt; &#39;host 192.168.20.20 and host 192.168.10.10 and tcp port 502&#39;</code></pre></div>
+<p>While that capture runs, let FUXA poll for several seconds, then stop tcpdump with Ctrl+C. Proceed only if packets for this flow are visible. VirtualBox Internal Networks are not SPAN ports; if packets are absent, resolve the capture topology as described in section 5.5 before diagnosing the alert pipeline. </p>
+<p>FUXA does <strong>not</strong> create or generate Suricata rules. It generates ordinary Modbus polling traffic; the test signature configured below on VM 2 detects that traffic and produces a Suricata EVE alert. The matching Wazuh rule on VM 1 turns the forwarded event into a Dashboard alert. Configure those two rules before demonstrating the FUXA read. </p>
+<p>Back up the active Suricata rules file, add a rate-limited rule, validate the config, and restart Suricata. The lab setup uses <code>/var/lib/suricata/rules/suricata.rules</code>; confirm this file is listed under <code>rule-files</code> in <code>/etc/suricata/suricata.yaml</code> before adding the rule: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo grep -n -A12 &#39;rule-files:&#39; /etc/suricata/suricata.yaml
+sudo cp -a /var/lib/suricata/rules/suricata.rules \
+  /var/lib/suricata/rules/suricata.rules.pre-lab-alert
+echo &#39;alert tcp any any -&gt; 192.168.10.10 502 (msg:&quot;OT-LAB Modbus TCP session observed&quot;; flow:to_server,established; threshold:type limit, track by_src, count 1, seconds 60; sid:1000501; rev:1;)&#39; \
+  | sudo tee -a /var/lib/suricata/rules/suricata.rules
+sudo suricata -T -c /etc/suricata/suricata.yaml
+sudo systemctl restart suricata.service
+sudo systemctl is-active suricata.service</code></pre></div>
+<p>If the active rules path differs, add the same rule to the file actually loaded by Suricata instead. Do not overwrite the rules file. The <code>threshold</code> limits this test signature to one alert per source per 60 seconds. Confirm the Suricata Agent can read EVE and add this <code>localfile</code> block once inside the existing <code>&lt;ossec_config&gt;</code> element in <code>/var/ossec/etc/ossec.conf</code> on VM 2: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-xml">&lt;localfile&gt;
+  &lt;location&gt;/var/log/suricata/eve.json&lt;/location&gt;
+  &lt;log_format&gt;json&lt;/log_format&gt;
+&lt;/localfile&gt;</code></pre></div>
+<p>Ensure the Wazuh Agent can traverse <code>/var/log/suricata</code> and read <code>eve.json</code> without making the log world-readable. If permissions prevent access, grant the Agent&#39;s service account narrowly scoped read/traverse access and preserve it for rotated EVE files. Restart and verify the Agent: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl restart wazuh-agent
+sudo systemctl is-active wazuh-agent
+sudo tail -n 30 /var/ossec/logs/ossec.log</code></pre></div>
+<p><strong>Add the Wazuh alert rule</strong> </p>
+<p>On VM 1, check that custom rule ID <code>100501</code> is unused, then back up <code>/var/ossec/etc/rules/local_rules.xml</code>. Add this group alongside existing groups in that file; do not replace existing local rules: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-xml">&lt;group name=&quot;local,suricata,&quot;&gt;
+  &lt;rule id=&quot;100501&quot; level=&quot;7&quot;&gt;
+    &lt;decoded_as&gt;json&lt;/decoded_as&gt;
+    &lt;field name=&quot;event_type&quot;&gt;^alert$&lt;/field&gt;
+    &lt;field name=&quot;alert.signature&quot;&gt;^OT-LAB Modbus TCP session observed$&lt;/field&gt;
+    &lt;description&gt;OT lab test: Suricata observed a Modbus TCP session from FUXA.&lt;/description&gt;
+    &lt;group&gt;suricata,ot_lab,&lt;/group&gt;
+  &lt;/rule&gt;
+&lt;/group&gt;</code></pre></div>
+<p>Validate and restart the Manager: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo grep -R &#39;id=&quot;100501&quot;&#39; /var/ossec/etc/rules
+sudo /var/ossec/bin/wazuh-analysisd -t
+sudo systemctl restart wazuh-manager
+sudo systemctl is-active wazuh-manager</code></pre></div>
+<p>If the ID check finds an existing rule, choose an unused ID in Wazuh&#39;s custom range and use that same ID throughout this exercise. Verify the VM 2 Agent is <code>Active</code> on VM 1 before testing: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo /var/ossec/bin/agent_control -l</code></pre></div>
+<p><strong>Generate and verify the alert</strong> </p>
+<p>On VM 2, follow the EVE log while FUXA continues read-only polling. If Suricata or the Agent was restarted, trigger a new FUXA read after it is active. If FUXA has kept an existing TCP session open, disable then re-enable the <code>OpenPLC-FieldSim</code> connection in <strong>Connections settings</strong> (or restart the FUXA polling connection) to create a fresh session; do not add another connection: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo jq -c &#39;select(.event_type == &quot;alert&quot; and .alert.signature == &quot;OT-LAB Modbus TCP session observed&quot;)&#39; \
+  /var/log/suricata/eve.json | tail</code></pre></div>
+<p>The JSON event should show the expected signature, source <code>192.168.20.20</code>, destination <code>192.168.10.10</code>, and destination port <code>502</code>. In the Wazuh Dashboard on VM 1, open <strong>Threat Hunting / Security events</strong>, set the time range to the last 15 minutes, and filter for <code>rule.id:100501</code>. Confirm the event description and endpoint identify the intended lab test. Dashboard menu names can differ slightly by Wazuh release. </p>
+<p>If the EVE event exists but the dashboard alert does not, check in order: VM 2 Agent is active; the Agent can read the EVE file and its logcollector has no errors; VM 1 Manager rule validation passed and the Manager restarted; the JSON field names/signature exactly match the rule; and the Dashboard time range includes the test. A Suricata EVE event alone proves detection, not that Wazuh created an alert. </p>
+<p><strong>Remove the temporary test signature</strong> </p>
+<p>When the demonstration is complete, remove only the temporary test rule from the active Suricata rules file, validate, and restart Suricata. Remove the matching custom Wazuh rule from <code>local_rules.xml</code>, validate, and restart the Manager. Keep or remove the EVE <code>localfile</code> block according to whether ongoing Suricata alert monitoring is wanted. Do not restore an old full rules backup if rules have changed since it was made. </p>
+<h3 id="97-vulnerability-inhouse-reproduction">9.7 Vulnerability inhouse reproduction</h3>
+<p>This exercise models an unauthorized control action using <strong>only the Modbus simulator on VM 5</strong>. It sends one Modbus function 06 (write single holding register) request from VM 4, confirms the changed test value, and restores the original value. Do not run these commands against a real PLC, production network, or any device you do not own and explicitly control. Take a VM 5 snapshot first. </p>
+<p>Modbus TCP in this lab has no user authentication. For this exercise, “unauthorized” means a write that is outside the lab&#39;s intended read-only workflow, not a bypass of an authentication mechanism. A successful write proves that the current network and simulator configuration permits it; it does not prove a specific product vulnerability. Keep the exercise isolated and do not add a broad firewall rule to make it work. </p>
+<p><strong>What about Stuxnet?</strong> </p>
+<p>Do not install, execute, or fetch Stuxnet or other malware samples for this exercise. Stuxnet was a targeted worm that combined propagation and Windows compromise with PLC-specific manipulation and concealment. A Modbus register write is not a Stuxnet reproduction and does not reproduce its infection chain, PLC payload, or stealth. Instead, use the controlled write below as a safe behavioral analogue for the narrow network-observable idea “an engineering client changed a controller value.” Label captures and alerts as lab simulation; do not claim they are Stuxnet indicators. </p>
+<p><strong>Roles of the detection components</strong> </p>
+<ul>
+<li><strong>Suricata</strong> inspects the captured stream and can alert on a Modbus function code such as FC06. An alert rule reports a match; it does not authenticate the operator or block the request. This exercise uses alert-only monitoring.</li>
+<li><strong>Zeek</strong> records connection metadata and, when its Modbus analyzer is installed and enabled, Modbus transaction details. Its connection log helps establish who talked to whom, when, and with what connection result. Protocol logs can add transaction/function context, but field names and availability depend on the installed Zeek/analyzer version.</li>
+<li><strong>The Go correlator</strong> joins an existing Suricata EVE <code>alert</code> to a Zeek JSON <code>conn.log</code> record using the bidirectional 5-tuple and 10-second timestamp window. It adds flow context; it does not detect writes, determine authorization, or create the Suricata alert. It emits nothing if either input is absent, the tuple differs, or timestamps fall outside the window. It starts reading at the current end of each input file, so start it before generating the test.</li>
+<li><strong>Wazuh</strong> can ingest the correlated JSONL or Suricata EVE data. Ingestion alone is not an alert: a Wazuh rule is needed if the event should appear as a Wazuh alert.</li>
+</ul>
+<p>The useful behavioral baseline is not just “port 502 was used.” Compare a known read with the test write, then look for unexpected write function codes, unexpected client addresses, disallowed register ranges, changes outside an approved window, repeated writes, and the simulator&#39;s response. Source address alone is not identity, and a packet signature cannot decide whether a change was authorized; that requires an explicit lab policy and supporting context. </p>
+<p><strong>1. Prepare and capture</strong> </p>
+<p>Start the gateway, sensor, Field-Sim, and Supervisory VMs as described in section 9.1. On VM 5 confirm the simulator is listening at <code>192.168.10.10:502</code>. On VM 2 confirm both sensor tools are active and that the capture interface actually sees VM 4-to-VM 5 traffic. Start the correlator before the test and verify its service is active. If Zeek&#39;s Modbus analyzer is not enabled, you can still use <code>conn.log</code> for flow correlation, but do not expect Modbus transaction logs. </p>
+<p>On VM 2, replace <code>&lt;field-capture-interface&gt;</code> with the verified Level 1 capture interface and start a fresh capture: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mkdir -p ~/pcaps
+sudo tcpdump -ni &lt;field-capture-interface&gt; -s 0 \
+  -w &quot;$HOME/pcaps/modbus-single-write.pcap&quot; \
+  &#39;host 192.168.20.20 and host 192.168.10.10 and tcp port 502&#39;</code></pre></div>
+<p>Keep this running while performing the next steps. In another VM 2 terminal, follow the Suricata and Zeek records: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo tail -F /var/log/suricata/eve.json \
+  /var/log/zeek/enp0s10/conn.log</code></pre></div>
+<p>Replace <code>enp0s10</code> if MAC mapping shows a different Field capture interface. If the Zeek Modbus analyzer is active, also follow its <code>modbus.log</code> in the relevant per-interface log directory. Stop the capture with Ctrl+C after the write and restore steps. </p>
+<p><strong>2. Record a baseline and make one reversible write</strong> </p>
+<p>Run these commands on <strong>VM 4 — OT-Supervisory</strong>. First read one holding register; the verified simulator returns <code>100</code> for reference 1 (zero-based datastore offset 0). Confirm the installed <code>mbpoll --help</code> supports the shown write syntax before proceeding. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mbpoll -m tcp -a 1 -t 4 -r 1 -c 1 -1 192.168.10.10</code></pre></div>
+<p>This is a one-shot, read-only holding-register query: <code>-m tcp</code> selects Modbus TCP, <code>-a 1</code> selects unit ID 1, <code>-t 4</code> selects holding registers, <code>-r 1</code> starts at reference 1, <code>-c 1</code> reads one register, and <code>-1</code> exits after one query. </p>
+<p>Write the single test value <code>321</code> to that same register. This should produce one function 06 request; do not use a range or a write loop: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mbpoll -m tcp -a 1 -r 1 -t 4 -1 192.168.10.10 321</code></pre></div>
+<p>Read it back and confirm the simulator now reports <code>321</code>: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mbpoll -m tcp -a 1 -t 4 -r 1 -c 1 -1 192.168.10.10</code></pre></div>
+<p>Restore the original test value <code>100</code>, then read it back again. If a command&#39;s output does not clearly indicate a single-register write or the target address is not exactly <code>192.168.10.10</code>, stop rather than adapting the command against another target. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">mbpoll -m tcp -a 1 -r 1 -t 4 -1 192.168.10.10 100
+mbpoll -m tcp -a 1 -t 4 -r 1 -c 1 -1 192.168.10.10</code></pre></div>
+<p>The expected sequence is <code>100</code> baseline, <code>321</code> after the test write, and <code>100</code> after restoration. If the simulator does not support writes, do not change its implementation or move this test to a real device; use the captured benign read as the baseline and document that write testing is unavailable. </p>
+<p><strong>3. Add a narrow Suricata test signature</strong> </p>
+<p>On VM 2, verify that the active Suricata configuration loads the rules file and has Modbus application-layer parsing enabled. Back up the file before adding this lab-only rule. It matches FC06 requests from the single lab client to the simulator; it is an alert, not a blocking rule. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo grep -n -A12 &#39;rule-files:&#39; /etc/suricata/suricata.yaml
+sudo grep -n -A12 -i &#39;modbus:&#39; /etc/suricata/suricata.yaml
+sudo cp -a /var/lib/suricata/rules/suricata.rules \
+  /var/lib/suricata/rules/suricata.rules.pre-modbus-write
+echo &#39;alert modbus 192.168.20.20 any -&gt; 192.168.10.10 502 (msg:&quot;OT-LAB Modbus FC06 single-register write&quot;; flow:established,to_server; modbus:function 6; sid:1000502; rev:1;)&#39; \
+  | sudo tee -a /var/lib/suricata/rules/suricata.rules
+sudo suricata -T -c /etc/suricata/suricata.yaml
+sudo systemctl restart suricata.service
+sudo systemctl is-active suricata.service</code></pre></div>
+<p>If the installed Suricata build rejects the <code>modbus</code> protocol or <code>modbus:function</code> keyword, do not silently replace this with a broad TCP/502 alert and call it a write detection. Check the installed version&#39;s rule keyword support and Modbus configuration, then validate again with <code>suricata -T</code>. A generic port rule only detects a connection, not a write function. </p>
+<p>To test the signature against the saved PCAP without transmitting packets to the simulator or live network, run Suricata offline in a separate output directory: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo mkdir -p /tmp/suricata-pcap-test
+sudo suricata -c /etc/suricata/suricata.yaml \
+  -r &quot;$HOME/pcaps/modbus-single-write.pcap&quot; \
+  -l /tmp/suricata-pcap-test
+sudo jq -c &#39;select(.event_type == &quot;alert&quot; and .alert.signature == &quot;OT-LAB Modbus FC06 single-register write&quot;)&#39; \
+  /tmp/suricata-pcap-test/eve.json</code></pre></div>
+<p>An alert confirms that the saved traffic matched the signature; offline analysis does not repeat the Modbus write. The capture must include the TCP handshake for <code>flow:established</code> and the matching FC06 request from <code>192.168.20.20</code> to <code>192.168.10.10:502</code>. If no alert appears, confirm the PCAP path and inspect its Modbus packets before testing against live traffic. </p>
+<p>Repeat the one-write-and-restore sequence after the rule is active. On VM 2, verify the EVE event&#39;s signature, source, destination, destination port, and timestamp: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo jq -c &#39;select(.event_type == &quot;alert&quot; and .alert.signature == &quot;OT-LAB Modbus FC06 single-register write&quot;)&#39; \
+  /var/log/suricata/eve.json | tail</code></pre></div>
+<p>Inspect the saved PCAP as well as the alert. For example, on VM 2: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">tshark -r &quot;$HOME/pcaps/modbus-single-write.pcap&quot; -Y &#39;modbus&#39; -V</code></pre></div>
+<p>If the installed tshark does not decode Modbus automatically, select the supported Modbus dissector or inspect TCP/502 packets and compare with the client output. A PCAP confirms what crossed the capture point; it does not by itself establish authorization or malicious intent. </p>
+<p><strong>4. Verify Zeek and correlator evidence</strong> </p>
+<p>On VM 2, check that Zeek recorded the same connection in JSON <code>conn.log</code>. If the Modbus analyzer is enabled, inspect <code>modbus.log</code> for the transaction and function code; do not assume that log exists just because Zeek is running. Correlator records should appear only when its Suricata alert and Zeek connection match within the configured 10-second window: </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo jq -c &#39;select(.id != null and .proto == &quot;tcp&quot; and (.id.resp_p == 502 or .id.orig_p == 502))&#39; \
+  /var/log/zeek/enp0s10/conn.log | tail
+sudo tail -n 20 /var/log/ot-correlator/correlated.jsonl
+sudo journalctl -u ot-correlator -n 30 --no-pager</code></pre></div>
+<p>Replace <code>enp0s10</code> with the actual Field capture instance directory. If the correlator journal reports <code>unsupported timestamp</code> for Suricata timestamps ending in an offset such as <code>+0000</code>, update and rebuild the correlator from the companion source as described in section 5.3, then restart its service. Restarting begins reading the input logs at their current ends; it does not replay previously skipped alerts, so generate a new authorized test event after the update. A missing correlation is not proof that the write did not happen: first compare the EVE alert and Zeek connection timestamps and both directions of the tuple, confirm both logs describe the same observed flow within 10 seconds, and check correlator logs. The current correlator does not copy Zeek Modbus transaction logs into its output. </p>
+<p><strong>5. Record results and clean up</strong> </p>
+<p>Record the test date, VM snapshots, client/source and simulator/destination, register reference, before/write/restore values, capture filename, Suricata alert, Zeek connection/Modbus records, and correlator output. This gives you a labeled baseline for later tuning without mislabeling a simulated write as Stuxnet. </p>
+<p>After saving evidence, remove only the temporary SID <code>1000502</code> rule from the active Suricata rules file, validate the configuration, and restart Suricata. Do not restore an old whole-file backup if other rule changes were made. Remove any temporary Wazuh rule created for this event after validating and restarting the Manager. Keep the PCAP only as long as needed for the lab and protect it as operational evidence. </p>
+<h2 id="10-troubleshooting">10. Troubleshooting</h2>
+<p>Troubleshoot in this order: <strong>link/adapter → address → route → firewall/state → target listener → application protocol → telemetry</strong>. Change one variable at a time and capture before/after evidence. </p>
+<h3 id="101-no-address-or-wrong-subnet">10.1 No address or wrong subnet</h3>
+<p><strong>Purpose:</strong> Check link, address, route, and neighbor state from the Linux VM being diagnosed. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -br link
+ip -br -4 address
+ip route
+ip neigh</code></pre></div>
+<p>Check VirtualBox adapter enabled, exact Internal Network name, Cable Connected, and the correct DHCP reservation/MAC. On Field-Sim, use <code>sudo /usr/sbin/ifup enp0s8</code> if bringing up its ifupdown-managed OT NIC. Do not install Netplan or NetworkManager to fix an interface-name/path issue. </p>
+<h3 id="102-ssh-times-out-but-firewall-log-says-pass">10.2 SSH times out but firewall log says pass</h3>
+<p><strong>Purpose:</strong> See which interface and gateway Linux will use to reply to a client. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip route get 192.168.20.20</code></pre></div>
+<p>On Field-Sim, the result must use <code>via 192.168.10.1 dev enp0s8</code>. A route via <code>10.0.2.2 dev enp0s3</code> is asymmetric for this inter-zone connection. The narrow route fix is documented in section 8.1. </p>
+<p><strong>Purpose:</strong> Capture only the SSH flow on the Field-Sim OT interface during one connection attempt. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo tcpdump -ni enp0s8 &#39;host 192.168.20.20 and tcp port 22&#39;</code></pre></div>
+<p>Interpret results: no SYN means troubleshoot OPNsense route/policy; SYN with no SYN-ACK/RST means check the guest route, guest firewall, and <code>sshd</code>; SYN/SYN-ACK with no completed handshake means investigate return routing/state. A pass log does not prove a complete handshake. Check the listener: </p>
+<p><strong>Purpose:</strong> Confirm sshd has a TCP/22 listener and inspect its service logs. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo ss -lntp | grep &#39;:22&#39;
+sudo systemctl status --no-pager ssh
+sudo journalctl -u ssh -n 50 --no-pager</code></pre></div>
+<h3 id="103-tcp-timeout-vs-connection-refused">10.3 TCP timeout vs connection refused</h3>
+<ul>
+<li><strong>Timeout:</strong> Check VM power/link, route, OPNsense rule/state, target return route, and packet capture.</li>
+<li><strong>Connection refused:</strong> Destination is reachable, but no service is listening on that address/port or a host policy actively rejected it.</li>
+<li><strong>TCP succeeds but protocol read fails:</strong> Verify simulator logs, device/unit ID, protocol service configuration, and exact client request.</li>
+</ul>
+<p><strong>Purpose:</strong> Check service listeners on the target VM. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo ss -lntp</code></pre></div>
+<h3 id="104-sensor-sees-no-traffic">10.4 Sensor sees no traffic</h3>
+<p><strong>Purpose:</strong> Identify available VM 2 interfaces and capture a narrow test flow on the suspected capture NIC. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">ip -br link
+sudo tcpdump -ni &lt;capture-interface&gt; &#39;host 192.168.20.20 and tcp&#39;</code></pre></div>
+<p>Verify both Internal Network names and promiscuous mode, then verify capture during a new connection. VirtualBox does not guarantee SPAN. If packets are absent, use a mirror-capable switch/virtual network or a supported inline/passive design. </p>
+<h3 id="105-dnp3-listener-missing">10.5 DNP3 listener missing</h3>
+<p><strong>Purpose:</strong> Check the DNP3 toolchain and tmux when the binary has not yet been built. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">rustc --version
+cargo --version
+tmux -V</code></pre></div>
+<p>Use Rust &gt;= 1.85 and a current stable Cargo; if needed, install stable with rustup rather than relying on an older distro Cargo. Install tmux with <code>sudo apt install tmux</code>. Build from <code>~/src/dnp3</code> while DNS/network access is available, then run <code>~/init</code> as <code>ot-sim</code> (not <code>sudo bash init</code>). The script checks for an existing listener and reports its tmux output if startup fails. Check the port with <code>ss -lnt | grep 20000</code>. </p>
+<h3 id="106-dnspackage-downloads-fail">10.6 DNS/package downloads fail</h3>
+<p>Determine whether failure is DNS, route, or firewall before changing DNS or adding broad rules. </p>
+<p><strong>Purpose:</strong> Check resolver settings, a DNS lookup, and the selected route. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">resolvectl status
+getent hosts deb.debian.org
+ip route</code></pre></div>
+<p>On OPNsense verify WAN, Unbound/Dnsmasq roles, DHCP-advertised DNS, outbound NAT, and narrow DNS plus HTTP/HTTPS rules. A DNS lookup failure occurs before testing HTTPS connectivity. Retain NAT temporarily if the approved routed update path is not ready. </p>
+<h3 id="107-netplan-changes-revert-or-disconnect">10.7 Netplan changes revert or disconnect</h3>
+<p>Use the VirtualBox console, not SSH, while applying guest network changes. Check <code>/etc/netplan/</code> for multiple definitions and inspect cloud-init status before disabling cloud-init network management. Back up active configuration first. Apply with <code>netplan generate</code>, then <code>netplan try</code>, and confirm only after testing the expected routes. </p>
+<h3 id="108-service-fails-to-start">10.8 Service fails to start</h3>
+<p><strong>Purpose:</strong> Show service status and recent logs for a systemd-managed simulator. </p>
+<div class="code-block"><button class="copy-button" type="button" title="Copy code" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span class="copy-label">Copy</span></button><pre><code class="language-bash">sudo systemctl status --no-pager &lt;service-name&gt;
+sudo journalctl -u &lt;service-name&gt; -n 100 --no-pager</code></pre></div>
+<p>Check the executable/venv path, ownership, port conflicts, bind address existence, and syntax. Do not hide errors with broad shell redirects or run a service as root as a shortcut. </p>
+<h2 id="11-reset-snapshots-and-completion">11. Reset, snapshots, and completion</h2>
+<h3 id="111-snapshot-checkpoints">11.1 Snapshot checkpoints</h3>
+<ul>
+<li><strong>Network baseline:</strong> After OS, addresses, DHCP, OPNsense routes, and SSH are verified; before simulator installation.</li>
+<li><strong>Simulator baseline:</strong> After listeners, protocol-level reads, and sensor visibility are verified; before custom PLC logic or adversarial exercises.</li>
+<li>Snapshot powered-off VMs where practical. Keep a separate secure backup of credentials and configuration. Snapshots are not a substitute for backups.</li>
+</ul>
+<h3 id="112-completion-checklist">11.2 Completion checklist</h3>
+<ul>
+<li>[ ] Four isolated VirtualBox Internal Networks exist with exact names; no OT interface is bridged.</li>
+<li>[ ] OPNsense has correct interface assignments, addresses, DHCP reservations, and scoped stateful rules.</li>
+<li>[ ] VM 1 Wazuh dashboard loads and credentials are secured.</li>
+<li>[ ] VM 2 packet visibility is proven and Zeek/Suricata/Wazuh Agent produce useful records.</li>
+<li>[ ] VM 4 has correct <code>.20</code> primary and <code>.50</code> alias on its Level 2 NIC; FUXA reaches the simulator.</li>
+<li>[ ] VM 5 has the <code>.20</code> return route persistently configured and reboot-verified.</li>
+<li>[ ] Modbus, DNP3, and CIP listeners bind to <code>.10:502</code>, <code>.11:20000</code>, and <code>.12:44818</code>, respectively.</li>
+<li>[ ] Protocol-level reads succeed from the intended client and telemetry is visible.</li>
+<li>[ ] Baseline snapshots and configuration/credential backups are protected.</li>
+</ul>
+<h2 id="12-references">12. References</h2>
+<ul>
+<li><a href="https://documentation.wazuh.com/current/quickstart.html" target="_blank" rel="noopener noreferrer">Wazuh Quickstart</a></li>
+<li><a href="https://docs.opnsense.org/manual/virtuals.html" target="_blank" rel="noopener noreferrer">OPNsense Virtual Machine Guide</a></li>
+<li><a href="https://pymodbus.readthedocs.io/en/latest/source/server.html" target="_blank" rel="noopener noreferrer">Pymodbus Server Documentation</a></li>
+<li><a href="https://pymodbus.readthedocs.io/en/latest/source/examples.html" target="_blank" rel="noopener noreferrer">Pymodbus Examples</a></li>
+<li><a href="https://github.com/stepfunc/dnp3" target="_blank" rel="noopener noreferrer">Step Function I/O DNP3</a> — review its current non-commercial/non-production license before use.</li>
+<li><a href="https://pypi.org/project/cpppo/" target="_blank" rel="noopener noreferrer">cpppo on PyPI</a> and <a href="https://github.com/pjkundert/cpppo" target="_blank" rel="noopener noreferrer">cpppo source</a></li>
+<li><a href="https://github.com/frangoteam/FUXA" target="_blank" rel="noopener noreferrer">FUXA</a></li>
+<li><a href="https://attack.mitre.org/matrices/ics/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK for ICS</a></li>
+</ul>
+
+<div class="footer">OT/ICS Security Lab Manual · Updated 2026-11-04 · Commands must be run on the VM identified in each section.</div>
+</main>
+</div>
+<script>document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".copy-button");
+  if (!button) return;
+  const code = button.parentElement.querySelector("code").innerText;
+  try {
+    await navigator.clipboard.writeText(code);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = code;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  const label = button.querySelector(".copy-label");
+  label.textContent = "Copied";
+  setTimeout(() => label.textContent = "Copy", 1400);
+});</script>
+</body>
+</html>
