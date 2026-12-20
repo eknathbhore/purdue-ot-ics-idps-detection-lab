@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+readonly PROJECT_DIR="/home/ot-sim/src/dnp3"
+readonly BINARY="${PROJECT_DIR}/target/release/example-outstation"
+readonly SESSION="dnp3-outstation"
+readonly INTERFACE="enp0s8"
+readonly ADDRESS="192.168.10.11"
+readonly PORT="20000"
+
+fail() {
+  printf 'ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+script_path="$(readlink -f -- "${BASH_SOURCE[0]}")"
+if (( EUID == 0 )); then
+  if [[ -n "${SUDO_USER:-}" && "${SUDO_USER}" != "root" ]]; then
+    exec sudo -u "${SUDO_USER}" -H -- bash "$script_path" "$@"
+  fi
+  fail "Run this script as ot-sim, not as root."
+fi
+
+[[ "$(id -un)" == "ot-sim" ]] || fail "Run this script as ot-sim."
+[[ -d "$PROJECT_DIR" ]] || fail "DNP3 source directory not found: $PROJECT_DIR"
+command -v tmux >/dev/null 2>&1 || fail "tmux is missing; install it with: sudo apt install tmux"
+command -v ip >/dev/null 2>&1 || fail "iproute2 is missing; install it with: sudo apt install iproute2"
+command -v ss >/dev/null 2>&1 || fail "ss is missing; install it with: sudo apt install iproute2"
+
+printf '%s\n' "Current IPv4 addresses:"
+ip -br -4 address
+printf '%s\n' "Current routes:"
+ip route
+
+ip -o -4 address show dev "$INTERFACE" |
+  awk -v address="${ADDRESS}/32" '$4 == address { found = 1 } END { exit !found }' ||
+  fail "$ADDRESS is not configured on $INTERFACE; restore the intended network configuration before starting DNP3."
+
+listener_lines() {
+  ss -H -lnt | awk -v suffix=":${PORT}" 'substr($4, length($4) - length(suffix) + 1) == suffix'
+}
+
+endpoint_is_listening() {
+  ss -H -lnt |
+    awk -v endpoint="${ADDRESS}:${PORT}" '$4 == endpoint { found = 1 } END { exit !found }'
+}
+
+if endpoint_is_listening; then
+  if tmux has-session -t "$SESSION" 2>/dev/null; then
+    printf 'DNP3 is already listening on %s:%s.\n' "$ADDRESS" "$PORT"
+    printf 'Attach with: tmux attach -t %s\n' "$SESSION"
+    exit 0
+  fi
+  fail "A listener is active outside ot-sim's tmux session. If it is the old root-owned session, stop it with 'sudo tmux kill-session -t $SESSION', then rerun this script as ot-sim."
+fi
+
+port_listeners="$(listener_lines)"
+if [[ -n "$port_listeners" ]]; then
+  printf 'Port %s is already in use:\n%s\n' "$PORT" "$port_listeners" >&2
+  fail "Free the port or resolve the conflicting listener before starting DNP3."
+fi
+
+if tmux has-session -t "$SESSION" 2>/dev/null; then
+  printf 'Removing stale tmux session %s (no DNP3 listener is active).\n' "$SESSION"
+  tmux kill-session -t "$SESSION"
+fi
+
+if [[ ! -x "$BINARY" ]]; then
+  command -v cargo >/dev/null 2>&1 || fail "The DNP3 binary is missing and cargo is not installed."
+  printf '%s\n' "DNP3 binary is missing; attempting a locked offline build."
+  if ! (cd "$PROJECT_DIR" && cargo build --release --locked --offline -p example-outstation); then
+    fail "Offline build failed. Restore DNS/network access, run 'cargo build --release --locked -p example-outstation' as ot-sim once, then rerun this script."
+  fi
+  [[ -x "$BINARY" ]] || fail "Build completed but the expected executable is missing: $BINARY"
+fi
+
+tmux new-session -d -s "$SESSION" -c "$PROJECT_DIR"
+tmux set-window-option -t "$SESSION" remain-on-exit on
+printf -v launch_command '%q ' \
+  "$BINARY" \
+  --outstation-address 1024 \
+  --master-address 1 \
+  tcp-server \
+  --endpoint "${ADDRESS}:${PORT}"
+tmux send-keys -t "${SESSION}:0.0" "$launch_command" C-m
+
+sleep 1
+if tmux has-session -t "$SESSION" 2>/dev/null; then
+  tmux send-keys -t "${SESSION}:0.0" enable C-m
+fi
+
+for _ in {1..15}; do
+  if endpoint_is_listening; then
+    printf 'DNP3 outstation is listening on %s:%s.\n' "$ADDRESS" "$PORT"
+    printf 'Attach to its tmux session with: tmux attach -t %s\n' "$SESSION"
+    exit 0
+  fi
+  tmux has-session -t "$SESSION" 2>/dev/null || break
+  sleep 1
+done
+
+printf '%s\n' "DNP3 did not start listening. Recent tmux output:" >&2
+if tmux has-session -t "$SESSION" 2>/dev/null; then
+  tmux capture-pane -p -t "${SESSION}:0.0" -S -60 >&2
+fi
+fail "Check the output above, then attach with 'tmux attach -t $SESSION' for diagnosis."

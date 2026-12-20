@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+readonly PROJECT_DIR="/home/ot-super/src/dnp3"
+readonly BINARY="${PROJECT_DIR}/target/release/example-master"
+readonly OUTSTATION_ADDRESS="192.168.10.11"
+readonly OUTSTATION_PORT="20000"
+
+fail() {
+  printf 'ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+script_path="$(readlink -f -- "${BASH_SOURCE[0]}")"
+if (( EUID == 0 )); then
+  if [[ -n "${SUDO_USER:-}" && "${SUDO_USER}" != "root" ]]; then
+    exec sudo -u "${SUDO_USER}" -H -- bash "$script_path" "$@"
+  fi
+  fail "Run this script as ot-super, not as root."
+fi
+
+[[ "$(id -un)" == "ot-super" ]] || fail "Run this script as ot-super."
+[[ -d "$PROJECT_DIR" ]] || fail "DNP3 source directory not found: $PROJECT_DIR"
+command -v nc >/dev/null 2>&1 || fail "nc is missing; install it with: sudo apt install netcat-openbsd"
+
+if ! nc -z -w 3 "$OUTSTATION_ADDRESS" "$OUTSTATION_PORT"; then
+  fail "Cannot reach the DNP3 outstation at ${OUTSTATION_ADDRESS}:${OUTSTATION_PORT}. On OT-Field-Sim, start it with '~/init' as ot-sim, then retry."
+fi
+
+if [[ ! -x "$BINARY" ]]; then
+  if [[ -f "${HOME}/.cargo/env" ]]; then
+    source "${HOME}/.cargo/env"
+  fi
+  export PATH="${HOME}/.cargo/bin:${PATH}"
+  command -v cargo >/dev/null 2>&1 || fail "The master binary is missing and cargo is not installed."
+  printf '%s\n' "Master binary is missing; attempting a locked offline build."
+  if ! (cd "$PROJECT_DIR" && cargo build --release --locked --offline -p example-master); then
+    fail "Offline build failed. Restore DNS/network access, run 'cargo build --release --locked -p example-master' as ot-super once, then rerun this script. Do not use sudo for Cargo."
+  fi
+  [[ -x "$BINARY" ]] || fail "Build completed but the expected executable is missing: $BINARY"
+fi
+
+printf 'Connected to DNP3 outstation at %s:%s. Starting master client.\n' \
+  "$OUTSTATION_ADDRESS" "$OUTSTATION_PORT"
+exec "$BINARY" \
+  --master-address 1 tcp-client \
+  --endpoint "${OUTSTATION_ADDRESS}:${OUTSTATION_PORT}" \
+  --outstation-address 1024
