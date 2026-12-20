@@ -113,14 +113,14 @@ FUXA / Protocol Clients (L2)
 
 ## Safe Startup Order & Quick Verification
 
-```Start VMs in sequence so routing, DHCP reservations, and telemetry pipelines initialize cleanly:
+Start VMs in sequence so routing, DHCP reservations, and telemetry pipelines initialize cleanly:
 
 1. **`OT-Gateway` (VM 3):** Verify all four zone gateways (`.10.1`, `.20.1`, `.30.1`, `.35.1`) and LAN-inbound pass rules (`502`, `20000`, `44818`).
 2. **`OT-DMZ-SOC` (VM 1):** Confirm Wazuh Manager, Indexer, and Dashboard (`https://192.168.35.10`) are running.
 3. **`OT-Sensor-Node` (VM 2):** Run `sudo /usr/local/sbin/initialize.sh` and verify `suricata`, `ot-zeek@enp0s9`, `ot-zeek@enp0s10`, `ot-correlator`, and `wazuh-agent` are active.
 4. **`OT-Field-Sim` (VM 5):** Verify listeners (`ss -lntp`) on `.10:502`, `.11:20000` (via `~/init`), and `.12:44818`, plus `ip route get 192.168.20.20`.
 5. **`OT-Supervisory` (VM 4):** Run `sudo ~/initialize-supervisory.sh`, open FUXA (`http://192.168.20.20:1881`), and run read-only protocol verification (`mbpoll`, `~/init2` DNP3 master, `cpppo` client).
-```
+
 ---
 
 ## Repository Structure
