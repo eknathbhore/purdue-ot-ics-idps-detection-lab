@@ -128,7 +128,7 @@ Start VMs in sequence so routing, DHCP reservations, and telemetry pipelines ini
 ```text
 .
 ├── README.md                              # Project overview & quickstart
-├── OT_ICS_IDPS_Architecture_Guide.html    # Full build, operations & troubleshooting manual
+├── OT_ICS_IDPS_Architecture_Guide.md    # Full build, operations & troubleshooting manual
 ├── manual-assets/
 │   └── Flow Diagram.png                   # 5-VM Purdue network & telemetry diagram
 ├── ot-correlator/
