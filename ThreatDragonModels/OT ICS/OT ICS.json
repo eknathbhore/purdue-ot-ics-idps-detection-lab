@@ -1,0 +1,21 @@
+{
+  "version": "2.6.2",
+  "release_version": "",
+  "released_at": "2026-12-31",
+  "summary": {
+    "title": "OT ICS",
+    "owner": "Eknath",
+    "description": "",
+    "id": 0
+  },
+  "detail": {
+    "configuration": {
+      "renderMarkdown": true
+    },
+    "contributors": [],
+    "diagrams": [],
+    "diagramTop": 0,
+    "reviewer": "",
+    "threatTop": 0
+  }
+}
